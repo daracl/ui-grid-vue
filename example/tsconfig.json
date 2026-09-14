@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": {
+      "@daracl/grid-vue": ["src/index.ts"],
+      "@/*": ["node_modules/@daracl/grid/dist/*"],
+      "@t/*": ["node_modules/@daracl/grid/dist/types/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue"]
+}
