@@ -6,6 +6,9 @@
  * 이 패키지의 tsconfig.json / vite.config.ts에서 동일한 별칭을
  * `node_modules/@daracl/grid/dist` 로 매핑해 두었다.
  */
+import type { DaraGrid as CoreDaraGrid } from '@daracl/grid';
+import type { ComputedRef, ShallowRef, WatchStopHandle } from 'vue';
+
 import type {
   AddItemPosition,
   DeleteMode,
@@ -36,6 +39,7 @@ import type {
   ToolbarOptions,
   TreeOptions,
 } from '@t/GridOptions';
+import type { Message } from '@t/Message';
 import type { PagingInfo } from '@t/PagingInfo';
 import type { SummaryOptions } from '@t/Summary';
 import type { ContextMenuOptions } from '@t/ContenxtMenu';
@@ -46,12 +50,14 @@ export type {
   BodyOptions,
   BodyStyle,
   ContextMenuOptions,
+  CoreDaraGrid,
   DeleteMode,
   FieldItem,
   FooterOptions,
   GridOptions,
   HeaderOptions,
   HoverMode,
+  Message,
   OptionCallback,
   PagingInfo,
   PagingParam,
@@ -138,10 +144,18 @@ export type GridFieldOption = Omit<DeepPartial<FieldItem>, 'children' | 'rendere
  * 여기서 다루지 않는 나머지 GridOptions 필드는 `options` prop으로 전달할 수 있다.
  */
 export interface DaraGridProps {
-  /** 컬럼 정의 (필수) */
-  fields: GridFieldOption[];
-  /** 행 데이터 */
+  /**
+   * 컬럼 정의.
+   * 지정하지 않으면 default 슬롯의 `<DaraGridColumn>`으로 컬럼을 구성한다(둘 다 있으면 `fields`가 우선).
+   */
+  fields?: GridFieldOption[];
+  /** 행 데이터 (`v-model:items`로 grid 내 편집/추가/삭제/행 이동 결과를 되돌려 받을 수 있다) */
   items?: any[];
+  /**
+   * 체크된 행 id 목록 (`v-model:checked-ids`).
+   * id는 `rowIdField` 값이므로, 부모에서 체크 상태를 지정하려면 `rowIdField`를 함께 지정한다.
+   */
+  checkedIds?: RowId[];
   /** 고유 아이디 필드명 */
   rowIdField?: string;
   /** 수정 모드 활성화 여부 */
@@ -229,6 +243,26 @@ export interface DaraGridEmits {
   (e: 'paste-before', payload: string): void;
   /** body.pasteAfter — 붙여넣기 완료 후 */
   (e: 'paste-after', payload: string): void;
+  /** core grid 생성 완료(최초 mount 및 구조 옵션 변경으로 재생성될 때마다) */
+  (e: 'ready', grid: CoreDaraGrid): void;
+  /** core grid destroy 직전(재생성 및 unmount) */
+  (e: 'before-destroy', grid: CoreDaraGrid): void;
+  /** v-model:items — grid 내부에서 데이터가 바뀌었을 때 core `getItems()` 결과 */
+  (e: 'update:items', items: any[]): void;
+  /** v-model:checked-ids — 체크 상태가 바뀌었을 때 core `getCheckedIds()` 결과 */
+  (e: 'update:checkedIds', ids: RowId[]): void;
+}
+
+/** DaraGrid.vue의 slots */
+export interface DaraGridSlots {
+  /** `<DaraGridColumn>` 선언형 컬럼 정의 */
+  default?: () => any;
+  /** grid 위 영역 */
+  before?: (props: { grid: CoreDaraGrid | null }) => any;
+  /** grid 아래 영역 */
+  after?: (props: { grid: CoreDaraGrid | null }) => any;
+  /** 행 데이터가 없을 때 grid 위에 겹쳐 보여줄 내용 */
+  empty?: () => any;
 }
 
 /**
@@ -280,6 +314,62 @@ export interface DaraGridInstance {
   hideLayer(): void;
   setFocusOut(): void;
 
+  /**
+   * grid 내부 상태(items/checkedIds)를 즉시 v-model/empty 슬롯에 반영한다.
+   * `gridInstance`(core 원본)를 직접 조작한 뒤 호출한다.
+   */
+  syncState(): void;
+
   /** core DaraGrid 인스턴스 원본(고급 사용, core에 정의된 그 외 메서드 접근용) */
-  readonly gridInstance: unknown;
+  readonly gridInstance: CoreDaraGrid | null;
+}
+
+/**
+ * `<DaraGridColumn>` props.
+ * 자주 쓰는 컬럼 속성은 개별 prop으로, 그 외 속성은 `field` prop으로 전달한다(개별 prop이 우선).
+ */
+export interface DaraGridColumnProps {
+  /** 필드명 (필수) */
+  name: string;
+  label?: string;
+  width?: number;
+  align?: 'left' | 'center' | 'right';
+  sort?: boolean;
+  editable?: boolean;
+  hidden?: boolean;
+  renderer?: string | DeepPartial<ViewRendererInfo>;
+  editRenderer?: string | DeepPartial<EditRendererInfo>;
+  headerHelp?: string | ((...args: any[]) => any);
+  tooltip?: { enabled: boolean; content?: (...args: any[]) => any };
+  displayFormat?: Record<string, unknown>;
+  defaultValue?: string;
+  cellClassName?: string | ((...args: any[]) => any);
+  whiteSpace?: string;
+  getValue?: (...args: any[]) => any;
+  /** 개별 prop으로 다루지 않는 나머지 컬럼 속성 */
+  field?: Partial<GridFieldOption>;
+}
+
+/** `useDaraGrid()` 반환값 */
+export type UseDaraGridReturn = Omit<DaraGridInstance, 'gridInstance'> & {
+  /** `<DaraGrid ref="gridRef">`에 연결할 template ref */
+  gridRef: ShallowRef<DaraGridInstance | null>;
+  /** core DaraGrid 인스턴스(재생성 시 갱신, 생성 전/unmount 후 null) */
+  instance: ComputedRef<CoreDaraGrid | null>;
+  /** core grid 생성 여부 */
+  isReady: ComputedRef<boolean>;
+  /** core grid가 생성될 때마다(재생성 포함) 호출. setup에서 호출해야 한다. */
+  onReady: (callback: (grid: CoreDaraGrid) => void) => WatchStopHandle;
+};
+
+/** `app.use(DaraGridPlugin, options)` 옵션 */
+export interface DaraGridPluginOptions {
+  /** 전역 기본 옵션(core `DaraGrid.setDefaultOptions`) */
+  defaultOptions?: DeepPartial<GridOptions>;
+  /** 전역 메시지(core `DaraGrid.message`, 기존 메시지에 병합) */
+  message?: DeepPartial<Message>;
+  /** 아이콘 교체(core `DaraGrid.setIcons`) */
+  icons?: Record<string, string>;
+  /** `DaraGrid`/`DaraGridColumn` 전역 컴포넌트 등록 여부 (기본 true) */
+  registerComponents?: boolean;
 }

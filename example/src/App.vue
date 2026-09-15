@@ -28,9 +28,11 @@ import ContextMenuGrid from './views/ContextMenuGrid.vue';
 import GridStyleGrid from './views/GridStyleGrid.vue';
 import RendererShowcaseGrid from './views/RendererShowcaseGrid.vue';
 import MultipleGridGrid from './views/MultipleGridGrid.vue';
+import VueIntegrationGrid from './views/VueIntegrationGrid.vue';
 
 const tabs = [
   { key: 'basic', label: '기본 그리드', component: BasicGrid },
+  { key: 'vueIntegration', label: 'Vue 연계(v-model·Column·slot)', component: VueIntegrationGrid },
   { key: 'edit', label: '편집(Edit)', component: EditGrid },
   { key: 'selection', label: '선택(Selection)', component: SelectionGrid },
   { key: 'instance', label: 'Instance API', component: InstanceApiGrid },
