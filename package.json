@@ -57,6 +57,8 @@
   "scripts": {
     "dev": "vite --config example/vite.config.ts --force",
     "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "sync:grid": "node scripts/sync-grid.mjs",
+    "build:sync": "npm run sync:grid && npm run build",
     "test": "vitest run",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
   }

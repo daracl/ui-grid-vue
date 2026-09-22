@@ -54,6 +54,10 @@ const props = withDefaults(defineProps<DaraGridProps>(), {
   checkedIds: undefined,
   // boolean prop은 미지정 시 false로 캐스팅되어 전역 기본 옵션(setDefaultOptions)을 덮어쓰므로 undefined를 유지한다.
   editable: undefined,
+  enabledWidthFixed: undefined,
+  useDefaultFormatter: undefined,
+  enabledTooltip: undefined,
+  valueFilter: undefined,
 });
 
 const emit = defineEmits<DaraGridEmits>();
@@ -134,6 +138,16 @@ function structuralOptions() {
     props.contextMenu,
     props.tree,
     props.i18n,
+    props.windowResizeDelay,
+    props.fixedLeftIndex,
+    props.fixedRightIndex,
+    props.enabledWidthFixed,
+    props.useDefaultFormatter,
+    props.enabledTooltip,
+    props.addLimitRow,
+    props.valueFilter,
+    props.dataTypeFormatter,
+    props.operators,
   ];
 }
 
@@ -447,6 +461,16 @@ function buildOptions(): GridOptions {
   if (props.bodyStyle !== undefined) base.style = props.bodyStyle;
   if (props.height !== undefined) base.height = props.height;
   if (props.width !== undefined) base.width = props.width;
+  if (props.windowResizeDelay !== undefined) base.windowResizeDelay = props.windowResizeDelay;
+  if (props.fixedLeftIndex !== undefined) base.fixedLeftIndex = props.fixedLeftIndex;
+  if (props.fixedRightIndex !== undefined) base.fixedRightIndex = props.fixedRightIndex;
+  if (props.enabledWidthFixed !== undefined) base.enabledWidthFixed = props.enabledWidthFixed;
+  if (props.useDefaultFormatter !== undefined) base.useDefaultFormatter = props.useDefaultFormatter;
+  if (props.enabledTooltip !== undefined) base.enabledTooltip = props.enabledTooltip;
+  if (props.addLimitRow !== undefined) base.addLimitRow = props.addLimitRow;
+  if (props.valueFilter !== undefined) base.valueFilter = props.valueFilter;
+  if (props.dataTypeFormatter !== undefined) base.dataTypeFormatter = props.dataTypeFormatter as any;
+  if (props.operators !== undefined) base.operators = props.operators;
 
   if (props.header !== undefined) base.header = props.header as any;
   if (props.toolbar !== undefined) base.toolbar = props.toolbar as any;
@@ -623,8 +647,9 @@ watch(
 watch(
   () => props.theme,
   (theme) => {
-    if (!gridInstance.value || theme === undefined) return;
-    gridInstance.value.setTheme(theme as any);
+    if (!gridInstance.value) return;
+    // undefined 로 돌아오면 그리드별 테마 지정을 해제하고 상위 요소의 data-daracl-theme 를 다시 따른다.
+    gridInstance.value.setTheme((theme ?? '') as any);
   },
 );
 
@@ -656,7 +681,8 @@ watch(
   { deep: true },
 );
 
-// hoverMode/deleteMode/rowIdField와 구조화 옵션(header/toolbar/aside/body/scroll/footer/search/summary/contextMenu/tree/i18n)은
+// hoverMode/deleteMode/rowIdField, 구조화 옵션(header/toolbar/aside/body/scroll/footer/search/summary/contextMenu/tree/i18n),
+// windowResizeDelay/fixedLeftIndex/fixedRightIndex/enabledWidthFixed/useDefaultFormatter/enabledTooltip/addLimitRow/valueFilter/dataTypeFormatter/operators는
 // core에 런타임 setter가 없으므로 재생성한다.
 // deep watch는 참조만 바뀌어도 실행되므로(예: :header="{ height: 40 }" 인라인 객체가 재렌더링마다 새로 생성됨),
 // 마지막으로 적용한 옵션과 내용이 같으면 재생성하지 않는다. 그래서 items/paging 변경 시에는 setItems/setPaging만 수행된다.
@@ -705,7 +731,7 @@ defineExpose({
 
   setPaging: (paging: any) => gridInstance.value?.setPaging(paging),
   setSize: (width: number, height: number) => gridInstance.value?.setSize(width, height),
-  setTheme: (themeName: any) => gridInstance.value?.setTheme(themeName),
+  setTheme: (themeName?: any) => gridInstance.value?.setTheme(themeName),
   setStyle: (styleName: any) => gridInstance.value?.setStyle(styleName),
   expandAll: () => gridInstance.value?.expandAll(),
   collapseAll: () => gridInstance.value?.collapseAll(),

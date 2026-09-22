@@ -38,6 +38,7 @@ import type {
   SearchOptions,
   ToolbarOptions,
   TreeOptions,
+  ValueFormatter,
 } from '@t/GridOptions';
 import type { Message } from '@t/Message';
 import type { PagingInfo } from '@t/PagingInfo';
@@ -72,6 +73,7 @@ export type {
   ThemeType,
   ToolbarOptions,
   TreeOptions,
+  ValueFormatter,
 };
 
 /**
@@ -166,7 +168,12 @@ export interface DaraGridProps {
   hoverMode?: HoverMode;
   /** 삭제 모드: soft, hard */
   deleteMode?: DeleteMode;
-  /** 테마: light, dark */
+  /**
+   * 테마: light, dark.
+   * 지정하지 않으면 상위 요소의 `data-daracl-theme` 속성(예: <html data-daracl-theme="dark">)을 따르고,
+   * 속성이 없으면 light 입니다. 값을 지정하면 이 그리드만 해당 테마로 고정됩니다.
+   * 지정했던 값을 `undefined` 로 되돌리면 고정이 해제됩니다.
+   */
   theme?: ThemeType;
   /** grid body 스타일 (GridOptions.style에 매핑) */
   bodyStyle?: BodyStyle;
@@ -174,6 +181,26 @@ export interface DaraGridProps {
   height?: 'auto' | number;
   /** grid 넓이 */
   width?: 'auto' | number;
+  /** window resize 이벤트 debounce delay(ms) */
+  windowResizeDelay?: number;
+  /** 왼쪽 고정 컬럼 인덱스(이 인덱스까지의 컬럼을 왼쪽에 고정) */
+  fixedLeftIndex?: number;
+  /** 오른쪽 고정 컬럼 인덱스(이 인덱스부터의 컬럼을 오른쪽에 고정) */
+  fixedRightIndex?: number;
+  /** 컬럼 넓이 고정 여부(그리드 전체 넓이에 맞춰 컬럼 넓이를 재계산하지 않음) */
+  enabledWidthFixed?: boolean;
+  /** 기본 포맷터(dataTypeFormatter) 사용 여부 */
+  useDefaultFormatter?: boolean;
+  /** 셀 tooltip 활성화 여부 */
+  enabledTooltip?: boolean;
+  /** 행 추가 시 최대로 유지할 행 수(-1이면 제한 없음) */
+  addLimitRow?: number;
+  /** 값 필터링 함수 사용 여부/콜백 */
+  valueFilter?: boolean | OptionCallback;
+  /** money/number 타입 컬럼의 기본 포맷 옵션 */
+  dataTypeFormatter?: DeepPartial<{ money: ValueFormatter; number: ValueFormatter }>;
+  /** 검색/필터 조건 연산자 설정 */
+  operators?: any;
 
   /** header 옵션 (core HeaderOptions 그대로, 중첩 필드까지 optional) */
   header?: DeepPartial<HeaderOptions>;
@@ -299,7 +326,8 @@ export interface DaraGridInstance {
 
   setPaging(paging: Partial<PagingParam>): void;
   setSize(width: number, height: number): void;
-  setTheme(themeName: ThemeType): void;
+  /** 인자를 생략하거나 빈 값이면 그리드별 테마 지정을 해제하고 data-daracl-theme 속성을 따릅니다. */
+  setTheme(themeName?: ThemeType | ''): void;
   setStyle(styleName: BodyStyle): void;
   expandAll(): void;
   collapseAll(): void;

@@ -130,6 +130,42 @@ describe('DaraGrid.vue', () => {
       wrapper.unmount();
     });
 
+    it('fixedLeftIndex/fixedRightIndex/enabledWidthFixed 등이 core 옵션으로 전달되고, 변경 시 재생성한다', async () => {
+      // fixedLeftIndex가 전체 컬럼 수만큼 지정되면(중앙에 스크롤 컬럼이 남지 않는 경우) core
+      // BodyRenderer가 처리하지 못하는 별개의 core 이슈가 있어, 그 경계 조건은 피하고 3개 컬럼 중
+      // 일부만 고정하는 구성으로 테스트한다.
+      const threeFields = [...fields, { name: 'email', label: '이메일', width: 150 }];
+      const wrapper = await mountAndSettle({
+        fields: threeFields,
+        items: rows,
+        fixedLeftIndex: 1,
+        fixedRightIndex: 0,
+        enabledWidthFixed: true,
+        windowResizeDelay: 100,
+        useDefaultFormatter: false,
+        enabledTooltip: true,
+        addLimitRow: 10,
+      });
+      const before = instanceOf(wrapper);
+
+      const opts = before.getOptions();
+      expect(opts.fixedLeftIndex).toBe(1);
+      expect(opts.fixedRightIndex).toBe(0);
+      expect(opts.enabledWidthFixed).toBe(true);
+      expect(opts.windowResizeDelay).toBe(100);
+      expect(opts.useDefaultFormatter).toBe(false);
+      expect(opts.enabledTooltip).toBe(true);
+      expect(opts.addLimitRow).toBe(10);
+
+      await wrapper.setProps({ fixedLeftIndex: 2 });
+      await nextTick();
+
+      expect(instanceOf(wrapper)).not.toBe(before);
+      expect(instanceOf(wrapper).getOptions().fixedLeftIndex).toBe(2);
+
+      wrapper.unmount();
+    });
+
     it('fields 내용이 바뀌면 재생성한다', async () => {
       const wrapper = await mountAndSettle({ fields, items: rows });
       const before = instanceOf(wrapper);
@@ -184,5 +220,49 @@ describe('DaraGrid.vue', () => {
     }
 
     wrapper.unmount();
+  });
+  describe('theme', () => {
+    // 그리드별 테마 클래스(dg-light / dg-dark). 없으면 상위 요소의 data-daracl-theme 속성을 따른다.
+    const themeClasses = (wrapper: any): string[] => {
+      const layout = (wrapper.element as HTMLElement).querySelector('.dg-layout');
+      return [...(layout?.classList ?? [])].filter((c) => /^dg-(light|dark)$/.test(c));
+    };
+
+    it('theme 를 지정하지 않으면 테마 클래스를 붙이지 않는다(data-daracl-theme 를 따른다)', () => {
+      const wrapper = mount(DaraGrid, { props: { fields, items: rows }, attachTo: document.body });
+
+      expect(themeClasses(wrapper)).toEqual([]);
+
+      wrapper.unmount();
+    });
+
+    it('theme prop 을 지정하면 고정하고, 바꾸면 반영하고, undefined 로 되돌리면 해제한다(재생성 없이)', async () => {
+      const wrapper = mount(DaraGrid, { props: { fields, items: rows, theme: 'dark' }, attachTo: document.body });
+      const instance = (wrapper.vm as any).gridInstance;
+
+      expect(themeClasses(wrapper)).toEqual(['dg-dark']);
+
+      await wrapper.setProps({ theme: 'light' });
+      expect(themeClasses(wrapper)).toEqual(['dg-light']);
+
+      await wrapper.setProps({ theme: undefined });
+      expect(themeClasses(wrapper)).toEqual([]);
+      expect((wrapper.vm as any).gridInstance).toBe(instance);
+
+      wrapper.unmount();
+    });
+
+    it('setTheme() 를 인자 없이 호출하면 그리드별 테마 지정을 해제한다', () => {
+      const wrapper = mount(DaraGrid, { props: { fields, items: rows }, attachTo: document.body });
+      const vm = wrapper.vm as any;
+
+      vm.setTheme('dark');
+      expect(themeClasses(wrapper)).toEqual(['dg-dark']);
+
+      vm.setTheme();
+      expect(themeClasses(wrapper)).toEqual([]);
+
+      wrapper.unmount();
+    });
   });
 });

@@ -64,9 +64,19 @@ core `@daracl/grid`의 `GridOptions`를 기준으로, 자주 쓰는 옵션은 �
 | `selectionMode`  | `'cell'\|'multiCell'\|'row'\|'multiRow'\|'none'` | `selectionMode` | 선택 모드         |
 | `hoverMode`      | `'cell'\|'row'\|'none'`      | `hoverMode`               | hover 모드                    |
 | `deleteMode`     | `'soft'\|'hard'`             | `deleteMode`              | 삭제 모드                     |
-| `theme`          | `'light'\|'dark'`            | `theme`                   | 테마                           |
+| `theme`          | `'light'\|'dark'`            | `theme`                   | 테마. 지정하지 않으면 상위 요소의 `data-daracl-theme` 속성을 따르고(없으면 light), 지정하면 이 그리드만 고정 |
 | `bodyStyle`      | `'default'\|'striped'\|'borderless'\|'rows'\|'cells'\|'stripedRows'\|'stripedCells'` | `style` | grid body 스타일 |
 | `height`/`width` | `'auto'\|number`             | `height`/`width`         | 크기                            |
+| `windowResizeDelay` | `number`                  | `windowResizeDelay`      | window resize 이벤트 debounce delay(ms) |
+| `fixedLeftIndex`    | `number`                  | `fixedLeftIndex`         | 왼쪽 고정 컬럼 인덱스           |
+| `fixedRightIndex`   | `number`                  | `fixedRightIndex`        | 오른쪽 고정 컬럼 인덱스         |
+| `enabledWidthFixed` | `boolean`                 | `enabledWidthFixed`      | 컬럼 넓이 고정 여부             |
+| `useDefaultFormatter` | `boolean`               | `useDefaultFormatter`    | 기본 포맷터(dataTypeFormatter) 사용 여부 |
+| `enabledTooltip`    | `boolean`                 | `enabledTooltip`         | 셀 tooltip 활성화 여부          |
+| `addLimitRow`       | `number`                  | `addLimitRow`            | 행 추가 시 최대로 유지할 행 수(-1은 제한 없음) |
+| `valueFilter`       | `boolean\|OptionCallback` | `valueFilter`            | 값 필터링 함수 사용 여부/콜백    |
+| `dataTypeFormatter` | `DeepPartial<{ money, number }>` | `dataTypeFormatter` | money/number 타입 컬럼 기본 포맷 |
+| `operators`         | `any`                     | `operators`              | 검색/필터 조건 연산자 설정      |
 | `header`/`toolbar`/`aside`/`body`/`scroll`/`paging`/`footer`/`search`/`summary`/`contextMenu`/`tree`/`i18n` | core 타입 그대로 | 동일 이름 | 구조화된 옵션 pass-through |
 | `options`        | `Partial<GridOptions>`       | (merge)                  | 위에서 다루지 않는 나머지 옵션을 위한 escape hatch. named prop이 우선 적용됨 |
 
@@ -305,7 +315,9 @@ declare module 'vue' {
 - **`width`/`height` 변경**: core의 `setSize()` runtime API로 재생성 없이 반영합니다.
 - **`paging` 변경**: core의 `setPaging()` runtime API로 재생성 없이 반영합니다.
 - **`hoverMode`, `deleteMode`, `rowIdField`,
-  `header`/`toolbar`/`aside`/`body`/`scroll`/`footer`/`search`/`summary`/`contextMenu`/`tree`/`i18n`
+  `header`/`toolbar`/`aside`/`body`/`scroll`/`footer`/`search`/`summary`/`contextMenu`/`tree`/`i18n`,
+  `windowResizeDelay`/`fixedLeftIndex`/`fixedRightIndex`/`enabledWidthFixed`/`useDefaultFormatter`/
+  `enabledTooltip`/`addLimitRow`/`valueFilter`/`dataTypeFormatter`/`operators`
   변경**: core에 부분 갱신 API가 없어 재생성합니다.
 - **재생성 판단(`fields` 및 위 구조 옵션 공통)**: 마지막으로 grid 생성에 사용한 옵션과 **내용으로 비교**해서
   실제로 달라졌을 때만 재생성합니다. `:header="{ height: 40 }"` 같은 템플릿 인라인 객체/배열은 부모가
