@@ -13,6 +13,6 @@ import { TREE_FLAT_DATA, TREE_FLAT_FIELDS } from '../sampleData';
     :height="300"
     selection-mode="cell"
     :tree="{ isFlatData: true, expandDepth: 2 }"
-    :search="{ enabled: true, enableColumnFix: true, mode: 'simple', width: 700, height: 250, onlyCloseButton: true }"
+    :search="{ enabled: true, enabledColumnFix: true, mode: 'simple', width: 700, height: 250, onlyCloseButton: true }"
   />
 </template>

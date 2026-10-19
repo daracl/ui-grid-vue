@@ -48,6 +48,14 @@ function handleCellClick(cellInfo) {
 </template>
 ```
 
+## 코어 0.0.21 연동
+
+- 그룹화: `groupingFields`, `rowSpanFields`, `groupSummaryFields`, `showGroupSummary`, `showGrandSummary` prop을 지원합니다.
+- 집계 표현식은 `sum`, `avg`, `count`, `min`, `max` 또는 콜백입니다. 평균은 이전 `average` 대신 `avg`를 사용합니다.
+- `title`과 `pdfFontUrl`을 전달할 수 있고, ref 및 `useDaraGrid()`에서 `exportExcel`·`exportCsv`·`exportJson`·`exportPdf`를 호출할 수 있습니다. 준비 전에는 undefined, 준비 후에는 코어의 `Promise<Blob>`을 반환합니다.
+- 내보내기 옵션 타입과 `SummaryItem`을 공개 export합니다. `options` prop의 실제 내용이 변경되면 다른 구조 옵션과 같이 재생성합니다.
+- 예제 앱의 “그룹 합계 · 파일 내보내기” 탭에서 120건의 데이터와 네 가지 다운로드를 확인할 수 있습니다.
+
 ## Props
 
 core `@daracl/grid`의 `GridOptions`를 기준으로, 자주 쓰는 옵션은 개별 prop으로, 이미
@@ -92,6 +100,7 @@ core의 이벤트는 pub/sub이 아니라 `GridOptions` 콜백 필드로만 존�
 | emit                  | core 콜백                          | payload                                             |
 | ---------------------- | ------------------------------------ | ----------------------------------------------------- |
 | `cell-click`            | `body.cellClick`                      | `{ r, c, rowIndex, field, item, viewItem, inputValue }` |
+| `cell-dbl-click`        | `body.cellDblClick` (core 0.0.16+)    | `{ r, c, rowIndex, field, item, viewItem, inputValue }` |
 | `row-check-click`       | `aside.rowCheckbox.click`             | `boolean` (클릭 시점 checked 상태)                     |
 | `cell-edit-change`      | 필드별 `editRenderer.change`         | `{ field, evt, item, value }`                          |
 | `row-move-drag-start`   | `body.rowMove.dragStart`             | `{ moveItems }`                                         |
@@ -105,9 +114,9 @@ core의 이벤트는 pub/sub이 아니라 `GridOptions` 콜백 필드로만 존�
 | `update:items`          | (v-model, 아래 참고)                   | `any[]` (core `getItems()` 결과)                         |
 | `update:checkedIds`     | (v-model, 아래 참고)                   | `RowId[]` (core `getCheckedIds()` 결과)                  |
 
-> **왜 `cell-dbl-click`, `row-dbl-click`, `selection-change`, `header-drop`,
+> **왜 `row-dbl-click`, `selection-change`, `header-drop`,
 > `paging-change`, `search-click`/`search-callback` 같은 emit이 없나요?**
-> core(v0.0.2 기준) 소스를 직접 확인한 결과 `body.cellDblClick`, `body.row.dblClick`,
+> core(v0.0.2 기준) 소스를 직접 확인한 결과 `body.row.dblClick`,
 > `header.drag.dropCallback`, `footer.paging.callback`, `search.click`, `search.callback`은
 > 타입 선언만 있고 실제로 호출되는 코드가 없으며, `selectionChange`/`cellValueChange`류의
 > 전역 콜백 자체가 core에 존재하지 않습니다. 동작하지 않는 이벤트를 노출하면 오해를 주므로

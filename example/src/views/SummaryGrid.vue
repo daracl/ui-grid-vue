@@ -17,14 +17,14 @@ const summary: DeepPartial<SummaryOptions> = {
     ],
     [
       { name: 'name', label: '평균' },
-      { name: 'age', expression: 'average' },
-      { name: 'salary', expression: 'average', align: 'right' },
+      { name: 'age', expression: 'avg' },
+      { name: 'salary', expression: 'avg', align: 'right' },
     ],
   ],
 };
 </script>
 
 <template>
-  <p>uitest/summary.html 대응. summary.items의 sum/average expression으로 합계/평균 행을 표시한다.</p>
+  <p>uitest/summary.html 대응. summary.items의 sum/avg expression으로 합계/평균 행을 표시한다.</p>
   <DaraGrid :fields="fields" :items="EMPLOYEE_DATA" :height="320" body-style="striped" :summary="summary" />
 </template>

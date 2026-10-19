@@ -18,7 +18,7 @@ const fields: GridFieldOption[] = EMPLOYEE_FIELDS;
     :search="{
       enabled: true,
       hideNonMatched: true,
-      enableColumnFix: true,
+      enabledColumnFix: true,
       mode: 'simple',
       width: 700,
       height: 250,

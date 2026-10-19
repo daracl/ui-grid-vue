@@ -58,6 +58,8 @@ const props = withDefaults(defineProps<DaraGridProps>(), {
   useDefaultFormatter: undefined,
   enabledTooltip: undefined,
   valueFilter: undefined,
+  showGroupSummary: undefined,
+  showGrandSummary: undefined,
 });
 
 const emit = defineEmits<DaraGridEmits>();
@@ -124,6 +126,14 @@ function snapshotOption<T>(value: T, seen = new WeakMap<object, unknown>()): T {
 /** core에 런타임 setter가 없어 변경 시 재생성해야 하는 구조 옵션 */
 function structuralOptions() {
   return [
+    props.options,
+    props.title,
+    props.pdfFontUrl,
+    props.groupingFields,
+    props.rowSpanFields,
+    props.groupSummaryFields,
+    props.showGroupSummary,
+    props.showGrandSummary,
     props.hoverMode,
     props.deleteMode,
     props.rowIdField,
@@ -351,6 +361,13 @@ function buildBodyOptions(): Partial<BodyOptions> {
     return result;
   };
 
+  const userCellDblClick = userBody.cellDblClick;
+  merged.cellDblClick = (cellInfo: any) => {
+    const result = userCellDblClick?.(cellInfo);
+    emit('cell-dbl-click', cellInfo);
+    return result;
+  };
+
   const userPasteBefore = userBody.pasteBefore;
   merged.pasteBefore = (text: string) => {
     const result = userPasteBefore?.(text);
@@ -452,6 +469,13 @@ function buildAsideOptions() {
 function buildOptions(): GridOptions {
   const base: Partial<GridOptions> = { ...(props.options ?? {}) };
 
+  if (props.title !== undefined) base.title = props.title;
+  if (props.pdfFontUrl !== undefined) base.pdfFontUrl = props.pdfFontUrl;
+  if (props.groupingFields !== undefined) base.groupingFields = props.groupingFields;
+  if (props.rowSpanFields !== undefined) base.rowSpanFields = props.rowSpanFields;
+  if (props.groupSummaryFields !== undefined) base.groupSummaryFields = props.groupSummaryFields as GridOptions['groupSummaryFields'];
+  if (props.showGroupSummary !== undefined) base.showGroupSummary = props.showGroupSummary;
+  if (props.showGrandSummary !== undefined) base.showGrandSummary = props.showGrandSummary;
   if (props.rowIdField !== undefined) base.rowIdField = props.rowIdField;
   if (props.editable !== undefined) base.editable = props.editable;
   if (props.selectionMode !== undefined) base.selectionMode = props.selectionMode;
@@ -697,6 +721,10 @@ watch(
 );
 
 defineExpose({
+  exportPdf: (options?: Parameters<CoreDaraGrid['exportPdf']>[0]) => gridInstance.value?.exportPdf(options),
+  exportExcel: (options?: Parameters<CoreDaraGrid['exportExcel']>[0]) => gridInstance.value?.exportExcel(options),
+  exportCsv: (options?: Parameters<CoreDaraGrid['exportCsv']>[0]) => gridInstance.value?.exportCsv(options),
+  exportJson: (options?: Parameters<CoreDaraGrid['exportJson']>[0]) => gridInstance.value?.exportJson(options),
   gridInstance,
   syncState,
 

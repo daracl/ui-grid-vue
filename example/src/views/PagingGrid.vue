@@ -10,7 +10,7 @@ const items = Array.from({ length: 23 }, (_, i) => ({ ...EMPLOYEE_DATA[i % EMPLO
 </script>
 
 <template>
-  <p>uitest/paging.html 대응. <code>paging.countPerPage</code> + <code>footer.paging</code> 확인 (총 {{ items.length }}건).</p>
+  <p>uitest/paging.html 대응. <code>paging.pageSize</code> + <code>footer.paging</code> 확인 (총 {{ items.length }}건).</p>
   <DaraGrid
     :fields="fields"
     :items="items"
@@ -18,7 +18,7 @@ const items = Array.from({ length: 23 }, (_, i) => ({ ...EMPLOYEE_DATA[i % EMPLO
     body-style="striped"
     selection-mode="multiCell"
     :aside="{ lineNumber: { enabled: true } }"
-    :paging="{ countPerPage: 10, currPage: 1 }"
+    :paging="{ pageSize: 10, page: 1 }"
     :footer="{
       enabled: true,
       height: 35,

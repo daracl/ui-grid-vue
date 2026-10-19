@@ -20,9 +20,20 @@ function onCellClick(cellInfo: any) {
   // eslint-disable-next-line no-console
   console.log('cell-click', cellInfo);
 }
+
+function onCellDblClick(cellInfo: any) {
+  // eslint-disable-next-line no-console
+  console.log('cell-dbl-click', cellInfo);
+}
 </script>
 
 <template>
-  <p>props 기반 기본 사용 예제 (fields / items / cell-click emit).</p>
-  <DaraGrid :fields="fields" :items="items" :height="320" @cell-click="onCellClick" />
+  <p>props 기반 기본 사용 예제 (fields / items / cell-click · cell-dbl-click emit).</p>
+  <DaraGrid
+    :fields="fields"
+    :items="items"
+    :height="320"
+    @cell-click="onCellClick"
+    @cell-dbl-click="onCellDblClick"
+  />
 </template>

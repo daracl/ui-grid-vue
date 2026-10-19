@@ -6,7 +6,7 @@
  * 이 패키지의 tsconfig.json / vite.config.ts에서 동일한 별칭을
  * `node_modules/@daracl/grid/dist` 로 매핑해 두었다.
  */
-import type { DaraGrid as CoreDaraGrid } from '@daracl/grid';
+import type { DaraGrid as CoreDaraGrid, PdfExportOptions, ExcelExportOptions, CsvExportOptions, JsonExportOptions } from '@daracl/grid';
 import type { ComputedRef, ShallowRef, WatchStopHandle } from 'vue';
 
 import type {
@@ -42,10 +42,15 @@ import type {
 } from '@t/GridOptions';
 import type { Message } from '@t/Message';
 import type { PagingInfo } from '@t/PagingInfo';
-import type { SummaryOptions } from '@t/Summary';
+import type { SummaryOptions, SummaryItem } from '@t/Summary';
 import type { ContextMenuOptions } from '@t/ContenxtMenu';
 
 export type {
+  PdfExportOptions,
+  ExcelExportOptions,
+  CsvExportOptions,
+  JsonExportOptions,
+  SummaryItem,
   AddRowOptions,
   AsideOptions,
   BodyOptions,
@@ -146,6 +151,15 @@ export type GridFieldOption = Omit<DeepPartial<FieldItem>, 'children' | 'rendere
  * 여기서 다루지 않는 나머지 GridOptions 필드는 `options` prop으로 전달할 수 있다.
  */
 export interface DaraGridProps {
+  /** 그리드 제목 및 기본 내보내기 파일명 */
+  title?: string;
+  /** PDF 기본 한글 글꼴 URL */
+  pdfFontUrl?: string;
+  groupingFields?: string[];
+  rowSpanFields?: string[];
+  groupSummaryFields?: DeepPartial<SummaryItem>[];
+  showGroupSummary?: boolean;
+  showGrandSummary?: boolean;
   /**
    * 컬럼 정의.
    * 지정하지 않으면 default 슬롯의 `<DaraGridColumn>`으로 컬럼을 구성한다(둘 다 있으면 `fields`가 우선).
@@ -215,7 +229,7 @@ export interface DaraGridProps {
   /**
    * paging 옵션.
    * core `GridOptions.paging`은 `PagingParam`(4개 필드 모두 필수) 타입이지만, 실제로는
-   * `countPerPage`/`currPage` 일부만 넘겨도 동작한다(uitest/paging.html 관례). 그래서
+   * `pageSize`/`page` 일부만 넘겨도 동작한다(uitest/paging.html 관례). 그래서
    * grid-vue에서는 `Partial<PagingParam>`으로 완화해 노출한다.
    */
   paging?: Partial<PagingParam>;
@@ -243,7 +257,7 @@ export interface DaraGridProps {
  * grid-vue가 노출하는 이벤트는 core의 GridOptions 콜백 필드 중
  * 실제로 호출되는(dead code가 아닌) 것만 골라 연결한다.
  *
- * 확인 결과 core(v0.0.2) 기준으로 `body.cellDblClick`, `body.row.dblClick`,
+ * 확인 결과 core(v0.0.2) 기준으로 `body.row.dblClick`,
  * `header.drag.dropCallback`, `header.help.click`, `footer.paging.callback`,
  * `search.click`, `search.callback`은 타입만 선언되어 있을 뿐 실제로 호출되는
  * 코드가 없어(dead option) 여기서 emit으로 만들지 않았다. 이런 옵션이 필요하면
@@ -254,6 +268,8 @@ export interface DaraGridProps {
 export interface DaraGridEmits {
   /** body.cellClick — cell 클릭 시 */
   (e: 'cell-click', payload: DaraCellInfo): void;
+  /** body.cellDblClick — cell 더블클릭 시 (core 0.0.16 이상) */
+  (e: 'cell-dbl-click', payload: DaraCellInfo): void;
   /** aside.rowCheckbox.click — 행 체크박스 클릭 시 (payload: 클릭 시점의 checked 상태) */
   (e: 'row-check-click', payload: boolean): void;
   /** field별 editRenderer.change — 편집 값 변경 시 */
@@ -299,6 +315,10 @@ export interface DaraGridSlots {
  * 나열한다(core에 없는 메서드는 만들지 않는다).
  */
 export interface DaraGridInstance {
+  exportPdf(options?: PdfExportOptions): Promise<Blob> | undefined;
+  exportExcel(options?: ExcelExportOptions): Promise<Blob> | undefined;
+  exportCsv(options?: CsvExportOptions): Promise<Blob> | undefined;
+  exportJson(options?: JsonExportOptions): Promise<Blob> | undefined;
   setItems(items: any[]): void;
   clearItems(): void;
   addItems(items: any[], addOpts?: AddRowOptions): void;

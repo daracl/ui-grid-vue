@@ -10,7 +10,7 @@ const gridRef = ref<DaraGridInstance | null>(null);
 const log = ref<string[]>([]);
 
 const contextMenu: DeepPartial<ContextMenuOptions> = {
-  enableHeader: true,
+  enabledHeader: true,
   beforeActivate: (info: any) => {
     const field = info.field;
     const item = info.item;

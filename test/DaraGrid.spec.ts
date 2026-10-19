@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { nextTick, reactive } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { DaraGrid } from '../src';
 
@@ -70,6 +70,26 @@ describe('DaraGrid.vue', () => {
 
     expect(wrapper.emitted('cell-click')).toBeTruthy();
     expect(wrapper.emitted('cell-click')![0][0]).toMatchObject({ rowIndex: 0 });
+
+    wrapper.unmount();
+  });
+
+  it('cell-dbl-click 이벤트가 core body.cellDblClick 콜백을 통해 emit된다', async () => {
+    const userDblClick = vi.fn();
+    const wrapper = mount(DaraGrid, {
+      props: { fields, items: rows, body: { cellDblClick: userDblClick } },
+      attachTo: document.body,
+    });
+
+    const instance = (wrapper.vm as any).gridInstance;
+    const opts = instance.getOptions();
+
+    opts.body.cellDblClick({ r: 0, c: 0, rowIndex: 0, field: fields[0], item: rows[0] });
+    await nextTick();
+
+    expect(userDblClick).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted('cell-dbl-click')).toBeTruthy();
+    expect(wrapper.emitted('cell-dbl-click')![0][0]).toMatchObject({ rowIndex: 0 });
 
     wrapper.unmount();
   });

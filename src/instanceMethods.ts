@@ -5,6 +5,10 @@ import type { DaraGridInstance } from './types';
  * `DaraGrid.vue`의 defineExpose와 `useDaraGrid()`가 같은 목록을 공유하도록 한 곳에 둔다.
  */
 export const INSTANCE_METHOD_NAMES = [
+  'exportPdf',
+  'exportExcel',
+  'exportCsv',
+  'exportJson',
   'setItems',
   'clearItems',
   'addItems',

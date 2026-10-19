@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 
 import BasicGrid from './views/BasicGrid.vue';
+import ExportGrid from './views/ExportGrid.vue';
 import EditGrid from './views/EditGrid.vue';
 import SelectionGrid from './views/SelectionGrid.vue';
 import InstanceApiGrid from './views/InstanceApiGrid.vue';
@@ -32,6 +33,7 @@ import VueIntegrationGrid from './views/VueIntegrationGrid.vue';
 
 const tabs = [
   { key: 'basic', label: '기본 그리드', component: BasicGrid },
+  { key: 'exports', label: '그룹 합계 · 파일 내보내기', component: ExportGrid },
   { key: 'vueIntegration', label: 'Vue 연계(v-model·Column·slot)', component: VueIntegrationGrid },
   { key: 'edit', label: '편집(Edit)', component: EditGrid },
   { key: 'selection', label: '선택(Selection)', component: SelectionGrid },
