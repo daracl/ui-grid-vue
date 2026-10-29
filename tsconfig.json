@@ -12,10 +12,9 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["node_modules/@daracl/grid/dist/*"],
-      "@t/*": ["node_modules/@daracl/grid/dist/types/*"]
+      "@/*": ["./node_modules/@daracl/grid/dist/*"],
+      "@t/*": ["./node_modules/@daracl/grid/dist/types/*"]
     },
     "types": ["vite/client", "node"]
   },

@@ -11,10 +11,16 @@ export default defineConfig({
       '@t': fileURLToPath(new URL('./node_modules/@daracl/grid/dist/types', import.meta.url)),
     },
   },
+  css: {
+    // Sass legacy JS API 는 Dart Sass 2.0 에서 제거되므로 modern 컴파일러 API 를 사용한다.
+    preprocessorOptions: { scss: { api: 'modern-compiler' } },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: true,
+    // 압축 크기 계산은 라이브러리 빌드에 불필요하다.
+    reportCompressedSize: false,
     cssCodeSplit: false,
     lib: {
       entry: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
@@ -29,7 +35,7 @@ export default defineConfig({
           vue: 'Vue',
           '@daracl/grid': 'Daracl',
         },
-        assetFileNames: (asset) => (asset.name === 'style.css' ? 'style.css' : (asset.name ?? 'assets/[name][extname]')),
+        assetFileNames: (asset) => ((asset.names ?? []).some((name) => name.endsWith('.css')) ? 'style.css' : 'assets/[name][extname]'),
       },
     },
   },

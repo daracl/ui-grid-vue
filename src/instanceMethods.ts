@@ -48,6 +48,11 @@ export const INSTANCE_METHOD_NAMES = [
   'hideLayer',
   'setFocusOut',
   'syncState',
+  'load',
+  'reload',
+  'searchRemote',
+  'save',
+  'removeRemote',
 ] as const satisfies readonly Exclude<keyof DaraGridInstance, 'gridInstance'>[];
 
 export type DaraGridMethodName = (typeof INSTANCE_METHOD_NAMES)[number];

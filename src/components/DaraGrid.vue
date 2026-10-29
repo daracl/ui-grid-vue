@@ -36,9 +36,13 @@ import type {
   DaraGridEmits,
   DaraGridProps,
   DaraGridSlots,
+  DataSourceOptions,
   FieldItem,
   GridFieldOption,
   GridOptions,
+  LoadOptions,
+  RemoteParams,
+  RemoveOptions,
   RowId,
   RowSelectOptions,
   SearchMode,
@@ -148,6 +152,7 @@ function structuralOptions() {
     props.contextMenu,
     props.tree,
     props.i18n,
+    props.dataSource,
     props.windowResizeDelay,
     props.fixedLeftIndex,
     props.fixedRightIndex,
@@ -415,6 +420,26 @@ function buildBodyOptions(): Partial<BodyOptions> {
   return merged;
 }
 
+/**
+ * dataSource 의 조회·저장·삭제 이벤트에 v-model/empty 슬롯 동기화를 연결한다.
+ * toolbar.remote 처럼 래퍼 메서드를 거치지 않는 조회도 items 를 갱신해야 하기 때문이다.
+ * 사용자 이벤트를 먼저 호출하고, 반환값은 그대로 보존한다.
+ */
+function wrapDataSource(dataSource: DataSourceOptions): DataSourceOptions {
+  const events = dataSource.events ?? {};
+  const withSync = <K extends 'load' | 'save' | 'remove'>(name: K) => (event: any) => {
+    const result = (events[name] as ((event: any) => unknown) | undefined)?.(event);
+    // 이벤트는 core 가 데이터를 반영한 뒤에 호출된다.
+    scheduleSync('items');
+    return result;
+  };
+
+  return {
+    ...dataSource,
+    events: { ...events, load: withSync('load'), save: withSync('save'), remove: withSync('remove') },
+  };
+}
+
 function wrapField(field: FieldItem): FieldItem {
   if (!field.editRenderer) {
     return field.children ? { ...field, children: field.children.map(wrapField) } : field;
@@ -506,6 +531,10 @@ function buildOptions(): GridOptions {
   if (props.contextMenu !== undefined) base.contextMenu = props.contextMenu as any;
   if (props.tree !== undefined) base.tree = props.tree as any;
   if (props.i18n !== undefined) base.i18n = props.i18n;
+
+  // dataSource 는 options 로도 전달할 수 있으므로 어느 쪽이든 이벤트를 감싼다.
+  const dataSource = props.dataSource ?? base.dataSource;
+  if (dataSource !== undefined) base.dataSource = wrapDataSource(dataSource);
 
   base.body = buildBodyOptions() as BodyOptions;
   base.aside = buildAsideOptions() as any;
@@ -773,6 +802,13 @@ defineExpose({
   instanceId: () => gridInstance.value?.instanceId(),
   hideLayer: () => gridInstance.value?.hideLayer(),
   setFocusOut: () => gridInstance.value?.setFocusOut(),
+
+  // 서버 연동. 데이터 반영은 dataSource 이벤트 래퍼(wrapDataSource)가 동기화한다.
+  load: (params?: RemoteParams, loadOptions?: LoadOptions) => gridInstance.value?.load(params, loadOptions),
+  reload: (loadOptions?: LoadOptions) => gridInstance.value?.reload(loadOptions),
+  searchRemote: (params: RemoteParams, loadOptions?: LoadOptions) => gridInstance.value?.searchRemote(params, loadOptions),
+  save: () => gridInstance.value?.save(),
+  removeRemote: (removeOptions?: RemoveOptions) => gridInstance.value?.removeRemote(removeOptions),
 });
 </script>
 

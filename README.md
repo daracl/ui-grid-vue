@@ -62,6 +62,34 @@ core `@daracl/grid`의 `GridOptions`를 기준으로, 자주 쓰는 옵션은 �
 구조화된 중첩 옵션(`header`, `toolbar`, `aside`, `body`, `scroll`, `footer`, `search`,
 `summary`, `contextMenu`, `tree`)은 core 타입 그대로 pass-through prop으로 노출합니다.
 
+`dataSource` prop은 core `DataSourceOptions`(서버 조회·저장·삭제)를 그대로 전달합니다. 조회는 자동 실행되지 않으므로
+`load()`를 호출하거나 `toolbar.remote`를 사용하세요. `dataSource.events`의 `load`/`save`/`remove`가 끝나면 v-model(items)이 자동 동기화됩니다.
+함수 참조가 바뀌면 grid를 재생성하므로 `dataSource` 객체는 매 렌더마다 새로 만들지 마세요.
+
+```vue
+<DaraGrid ref="gridRef" :fields="fields" :data-source="dataSource" />
+<script setup lang="ts">
+const dataSource = { load: async (params) => ({ items: await fetchRows(params) }) };
+onMounted(() => gridRef.value?.load());
+</script>
+```
+
+HTTP 연동(`load: { url }`)에서는 `dataSource.responseFilter(response, operation)`로 응답 봉투를 검사·해제할 수 있습니다.
+`responseMap`보다 먼저 호출되며(HTTP 응답 → `responseFilter` → `responseMap` → 검증), 던진 오류는 `load()`/`save()`의 reject와
+`loadError`/`saveError` 이벤트로 전달됩니다(`DataSourceError`가 아니면 `INVALID_RESPONSE`로 변환). 실패하면 기존 데이터가 유지됩니다.
+
+```ts
+import { DataSourceError } from '@daracl/grid'; // 래퍼가 아니라 core 에서 가져옵니다.
+const dataSource = {
+  load: { url: '/api/users' },
+  responseFilter: (res) => {
+    if (res.code !== 0) throw new DataSourceError('HTTP', res.message, res.code, res);
+    return res.data;
+  },
+  responseMap: (data) => ({ items: data.list, total: data.total }),
+};
+```
+
 | prop            | 타입                         | core GridOptions 매핑 | 설명                          |
 | ---------------- | ---------------------------- | ---------------------- | ----------------------------- |
 | `fields`         | `GridFieldOption[]`          | `fields`                | 컬럼 정의. 생략하면 `<DaraGridColumn>` 슬롯으로 구성 |
@@ -170,6 +198,8 @@ function refresh() {
 `removeItems`, `clearItems`, `setAllCheckedItems`, `setCheckedItemByValue`, `addCheckedItemByValue`,
 `unCheckedItemByValue`)는 호출 즉시 v-model/empty 슬롯에 반영되지만, `gridInstance`(core 원본)를 직접 조작한
 경우에는 `syncState()`를 호출해 반영하세요.
+
+서버 연동 메서드 `load`, `reload`, `searchRemote`, `save`, `removeRemote`는 core `Promise`를 그대로 반환합니다(grid가 없으면 `undefined`).
 
 ## v-model (items / checkedIds)
 

@@ -13,7 +13,13 @@ export default defineConfig({
       '@daracl/grid-vue': fileURLToPath(new URL('../src/index.ts', import.meta.url)),
     },
   },
+  css: {
+    preprocessorOptions: { scss: { api: 'modern-compiler' } },
+  },
   server: {
+    host: '127.0.0.1',
+    // 상위 저장소(src, node_modules) 밖의 파일은 개발 서버에 노출하지 않는다.
+    fs: { strict: true, allow: [fileURLToPath(new URL('..', import.meta.url))] },
     port: 5179,
     open: '/index.html',
   },

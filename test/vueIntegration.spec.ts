@@ -362,3 +362,108 @@ describe('DaraGridPlugin', () => {
     expect(app2.component).not.toHaveBeenCalled();
   });
 });
+
+describe('dataSource', () => {
+  const remoteRows = () => [
+    { id: 'r1', name: '서버1', age: 20 },
+    { id: 'r2', name: '서버2', age: 21 },
+  ];
+
+  it('load 메서드로 조회하면 items 가 반영되고 v-model 이 갱신된다', async () => {
+    const loadFn = vi.fn(async () => ({ items: remoteRows() }));
+    const items = ref<any[]>([]);
+    const Parent = defineComponent({
+      setup: () => () =>
+        h(DaraGrid, {
+          fields,
+          rowIdField: 'id',
+          items: items.value,
+          'onUpdate:items': (value: any[]) => (items.value = value),
+          dataSource: { load: loadFn },
+        }),
+    });
+    const wrapper = mount(Parent, { attachTo: document.body });
+    const grid = wrapper.findComponent(DaraGrid);
+
+    const result = await (grid.vm as any).load({ keyword: 'a' });
+    await waitSync();
+
+    expect(loadFn).toHaveBeenCalledTimes(1);
+    expect((loadFn.mock.calls[0] as any[])[0]).toMatchObject({ keyword: 'a' });
+    expect(result?.items).toHaveLength(2);
+    expect((grid.vm as any).getItems()).toHaveLength(2);
+    expect(items.value).toHaveLength(2);
+    wrapper.unmount();
+  });
+
+  it('사용자 load 이벤트도 함께 호출한다', async () => {
+    const onLoad = vi.fn();
+    const wrapper = mount(DaraGrid, {
+      attachTo: document.body,
+      props: { fields, rowIdField: 'id', dataSource: { load: async () => ({ items: remoteRows() }), events: { load: onLoad } } },
+    });
+
+    await (wrapper.vm as any).load();
+
+    expect(onLoad).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it('dataSource.responseFilter 가 코어까지 전달되어 responseMap 보다 먼저 응답을 해제한다', async () => {
+    const order: string[] = [];
+    const request = vi.fn(async () => ({ code: 0, data: { list: remoteRows() } }));
+    const wrapper = mount(DaraGrid, {
+      attachTo: document.body,
+      props: {
+        fields,
+        rowIdField: 'id',
+        dataSource: {
+          load: { url: '/users' },
+          request,
+          responseFilter: (response: any, operation: string) => {
+            order.push(`filter:${operation}`);
+            return response.data;
+          },
+          responseMap: (data: any) => {
+            order.push('map');
+            return { items: data.list };
+          },
+        },
+      },
+    });
+
+    await (wrapper.vm as any).load();
+
+    expect(order).toEqual(['filter:load', 'map']);
+    expect((wrapper.vm as any).getItems()).toHaveLength(2);
+    wrapper.unmount();
+  });
+
+  it('responseFilter 가 던진 오류는 load 의 reject 로 전달되고 기존 데이터를 유지한다', async () => {
+    const request = vi.fn(async () => ({ code: 500, message: '서버 오류' }));
+    const wrapper = mount(DaraGrid, {
+      attachTo: document.body,
+      props: {
+        fields,
+        rowIdField: 'id',
+        items: remoteRows(),
+        dataSource: {
+          load: { url: '/users' },
+          request,
+          responseFilter: (response: any) => {
+            if (response.code !== 0) throw new Error(response.message);
+            return response;
+          },
+        },
+      },
+    });
+
+    await expect((wrapper.vm as any).load()).rejects.toMatchObject({ code: 'INVALID_RESPONSE', message: '서버 오류' });
+    expect((wrapper.vm as any).getItems()).toHaveLength(2);
+    wrapper.unmount();
+  });
+
+  it('INSTANCE_METHOD_NAMES 에 서버 연동 메서드가 포함된다', () => {
+    expect(INSTANCE_METHOD_NAMES).toEqual(expect.arrayContaining(['load', 'reload', 'searchRemote', 'save', 'removeRemote']));
+  });
+});

@@ -40,6 +40,15 @@ import type {
   TreeOptions,
   ValueFormatter,
 } from '@t/GridOptions';
+import type {
+  DataSourceOptions,
+  LoadOptions,
+  LoadResult,
+  RemoteParams,
+  RemoveOptions,
+  RemoveSummary,
+  SaveSummary,
+} from '@t/DataSource';
 import type { Message } from '@t/Message';
 import type { PagingInfo } from '@t/PagingInfo';
 import type { SummaryOptions, SummaryItem } from '@t/Summary';
@@ -57,21 +66,28 @@ export type {
   BodyStyle,
   ContextMenuOptions,
   CoreDaraGrid,
+  DataSourceOptions,
   DeleteMode,
   FieldItem,
   FooterOptions,
   GridOptions,
   HeaderOptions,
   HoverMode,
+  LoadOptions,
+  LoadResult,
   Message,
   OptionCallback,
   PagingInfo,
   PagingParam,
+  RemoteParams,
+  RemoveOptions,
+  RemoveSummary,
   RowId,
   RowMoveEventParams,
   RowSelectOptions,
   ScrollOptions,
   SearchMode,
+  SaveSummary,
   SearchOptions,
   SelectionMode,
   SummaryOptions,
@@ -247,6 +263,13 @@ export interface DaraGridProps {
   i18n?: any;
 
   /**
+   * 서버 데이터 연동(조회·저장·삭제) 옵션.
+   * 조회는 자동 실행되지 않는다. `load()` 또는 `toolbar.remote`로 실행한다.
+   * 함수 참조가 바뀌면 grid를 재생성하므로 객체는 컴포넌트 밖이나 setup에서 한 번만 만든다.
+   */
+  dataSource?: DataSourceOptions;
+
+  /**
    * 위 named prop으로 다루지 않는 나머지 GridOptions 필드를 위한 escape hatch.
    * named prop과 겹치는 값이 있으면 named prop이 우선한다.
    */
@@ -367,6 +390,17 @@ export interface DaraGridInstance {
    * `gridInstance`(core 원본)를 직접 조작한 뒤 호출한다.
    */
   syncState(): void;
+
+  /** dataSource.load로 서버 데이터를 조회한다. 조건을 생략하면 마지막 조건을 사용한다. grid가 없으면 undefined */
+  load(params?: RemoteParams, options?: LoadOptions): Promise<LoadResult | null> | undefined;
+  /** 마지막 조회 조건으로 다시 조회한다. */
+  reload(options?: LoadOptions): Promise<LoadResult | null> | undefined;
+  /** 검색 조건을 적용하여 첫 페이지부터 서버 조회한다. */
+  searchRemote(params: RemoteParams, options?: LoadOptions): Promise<LoadResult | null> | undefined;
+  /** 변경된 행을 dataSource.save로 저장한다. */
+  save(): Promise<SaveSummary | null> | undefined;
+  /** 선택된 행(또는 options.rowIds)을 dataSource.remove로 서버에서 삭제한다. */
+  removeRemote(options?: RemoveOptions): Promise<RemoveSummary | null> | undefined;
 
   /** core DaraGrid 인스턴스 원본(고급 사용, core에 정의된 그 외 메서드 접근용) */
   readonly gridInstance: CoreDaraGrid | null;
