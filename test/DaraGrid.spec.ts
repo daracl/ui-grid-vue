@@ -242,10 +242,12 @@ describe('DaraGrid.vue', () => {
     wrapper.unmount();
   });
   describe('theme', () => {
-    // 그리드별 테마 클래스(dg-light / dg-dark). 없으면 상위 요소의 data-daracl-theme 속성을 따른다.
+    // 그리드별 테마는 .daracl-grid 루트의 data-daracl-theme 속성으로 적용된다. 없으면 상위 요소의 속성을 따른다.
     const themeClasses = (wrapper: any): string[] => {
-      const layout = (wrapper.element as HTMLElement).querySelector('.dg-layout');
-      return [...(layout?.classList ?? [])].filter((c) => /^dg-(light|dark)$/.test(c));
+      const el = wrapper.element as HTMLElement;
+      const root = el.classList.contains('daracl-grid') ? el : el.querySelector('.daracl-grid');
+      const theme = root?.getAttribute('data-daracl-theme');
+      return theme ? [theme] : [];
     };
 
     it('theme 를 지정하지 않으면 테마 클래스를 붙이지 않는다(data-daracl-theme 를 따른다)', () => {
@@ -260,10 +262,10 @@ describe('DaraGrid.vue', () => {
       const wrapper = mount(DaraGrid, { props: { fields, items: rows, theme: 'dark' }, attachTo: document.body });
       const instance = (wrapper.vm as any).gridInstance;
 
-      expect(themeClasses(wrapper)).toEqual(['dg-dark']);
+      expect(themeClasses(wrapper)).toEqual(['dark']);
 
       await wrapper.setProps({ theme: 'light' });
-      expect(themeClasses(wrapper)).toEqual(['dg-light']);
+      expect(themeClasses(wrapper)).toEqual(['light']);
 
       await wrapper.setProps({ theme: undefined });
       expect(themeClasses(wrapper)).toEqual([]);
@@ -277,7 +279,7 @@ describe('DaraGrid.vue', () => {
       const vm = wrapper.vm as any;
 
       vm.setTheme('dark');
-      expect(themeClasses(wrapper)).toEqual(['dg-dark']);
+      expect(themeClasses(wrapper)).toEqual(['dark']);
 
       vm.setTheme();
       expect(themeClasses(wrapper)).toEqual([]);
