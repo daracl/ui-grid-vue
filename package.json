@@ -1,6 +1,6 @@
 {
   "name": "@daracl/grid-vue",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "sideEffects": false,
   "description": "Vue 3 wrapper components for @daracl/grid",
@@ -40,6 +40,7 @@
     "vue": "^3.4.0"
   },
   "dependencies": {
+    "@daracl/core": "^0.0.15",
     "@daracl/grid": "file:../ui-grid"
   },
   "devDependencies": {

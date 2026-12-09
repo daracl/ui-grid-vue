@@ -322,12 +322,13 @@ function applyCheckedIds(ids: RowId[] | undefined) {
 }
 
 /** grid 데이터/체크 상태를 바꾸는 노출 메서드 호출 후 즉시 동기화한다. */
-function mutate(action: (grid: CoreDaraGrid) => void) {
+function mutate<T>(action: (grid: CoreDaraGrid) => T): T | undefined {
   const grid = gridInstance.value;
   if (!grid) return;
 
-  action(grid);
+  const result = action(grid);
   syncState();
+  return result;
 }
 
 /** grid 영역 안의 DOM 이벤트(편집 종료, 체크박스 클릭, 키보드 undo/redo 등)를 동기화 신호로 사용한다. */
@@ -762,12 +763,14 @@ defineExpose({
       lastEmittedItems = null;
       grid.setItems(items);
     }),
+  updateItems: (items: Record<string, any>[]) => mutate((grid) => grid.updateItems(items)),
   clearItems: () => mutate((grid) => grid.clearItems()),
   addItems: (items: any[], addOpts?: AddRowOptions) => mutate((grid) => grid.addItems(items, addOpts)),
   createItem: (item: any, addOpts?: AddRowOptions) => mutate((grid) => grid.createItem(item, addOpts)),
   removeItems: (ids: RowId[]) => mutate((grid) => grid.removeItems(ids)),
   getItems: () => gridInstance.value?.getItems() ?? [],
   getItemById: (rowId: RowId) => gridInstance.value?.getItemById(rowId),
+  extractRowId: (item: Record<string, unknown> | null | undefined) => gridInstance.value?.extractRowId(item),
   getItemsByIds: (rowIds: RowId[]) => gridInstance.value?.getItemsByIds(rowIds) ?? [],
   getItemsByIndexs: (indexs: number[]) => gridInstance.value?.getItemsByIndexs(indexs) ?? [],
   getChangedItems: () => gridInstance.value?.getChangedItems() ?? [],

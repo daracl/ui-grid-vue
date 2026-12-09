@@ -343,12 +343,14 @@ export interface DaraGridInstance {
   exportCsv(options?: CsvExportOptions): Promise<Blob> | undefined;
   exportJson(options?: JsonExportOptions): Promise<Blob> | undefined;
   setItems(items: any[]): void;
+  updateItems(items: Record<string, any>[]): number | undefined;
   clearItems(): void;
   addItems(items: any[], addOpts?: AddRowOptions): void;
   createItem(item: any, addOpts?: AddRowOptions): void;
   removeItems(ids: RowId[]): void;
   getItems(): any[];
   getItemById(rowId: RowId): any;
+  extractRowId(item: Record<string, unknown> | null | undefined): RowId | undefined;
   getItemsByIds(rowIds: RowId[]): any[];
   getItemsByIndexs(indexs: number[]): any[];
   getChangedItems(): any[];

@@ -28,6 +28,7 @@ import SummaryGrid from './views/SummaryGrid.vue';
 import ContextMenuGrid from './views/ContextMenuGrid.vue';
 import GridStyleGrid from './views/GridStyleGrid.vue';
 import RendererShowcaseGrid from './views/RendererShowcaseGrid.vue';
+import DependentRendererGrid from './views/DependentRendererGrid.vue';
 import MultipleGridGrid from './views/MultipleGridGrid.vue';
 import VueIntegrationGrid from './views/VueIntegrationGrid.vue';
 
@@ -60,6 +61,7 @@ const tabs = [
   { key: 'contextMenu', label: 'contextMenu', component: ContextMenuGrid },
   { key: 'gridStyle', label: 'bodyStyle 전환', component: GridStyleGrid },
   { key: 'renderer', label: 'renderer showcase', component: RendererShowcaseGrid },
+  { key: 'dependent', label: '조건별 편집기', component: DependentRendererGrid },
   { key: 'multipleGrid', label: '다중 그리드', component: MultipleGridGrid },
 ];
 

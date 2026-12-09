@@ -8,6 +8,7 @@
 - 공개 기능은 `DaraGrid`, `DaraGridColumn`, `useDaraGrid`, 플러그인·전역 설정 함수 및 타입이다. 실제 export는 `src/index.ts`를 기준으로 확인한다.
 - `example/`은 이 라이브러리를 사용하는 Vite 데모 앱이며 별도 npm 패키지가 아니다. 백엔드·DB·SSR 문서 사이트·SEO 정적 페이지 생성기는 이 저장소의 구성 요소가 아니다.
 - `package.json`은 ESM, MIT, 배포 파일 `dist/`, Vue peer dependency `^3.4.0`, 코어 dependency `file:../ui-grid`를 선언한다. 실제 설치된 코어는 링크 또는 동기화 스크립트로 복사 설치한 패키지일 수 있다.
+- grid `0.0.28`은 런타임에서 `@daracl/core`를 import하지만 개발 의존성으로만 선언하므로, 래퍼가 `@daracl/core` `0.0.13`을 직접 의존성으로 설치한다. grid의 의존성 선언이 바뀌면 이 선언도 함께 확인한다.
 - 코어의 옵션·메서드를 임의로 만들거나 Vue 래퍼가 모든 코어 API를 자동으로 노출한다고 가정하지 않는다. 원본 인스턴스 접근과 래퍼 API는 구분한다.
 
 ## 2. 기술과 관례

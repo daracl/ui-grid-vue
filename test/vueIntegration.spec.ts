@@ -317,7 +317,7 @@ describe('useDaraGrid', () => {
       setup() {
         api = useDaraGrid();
         api.onReady(onReady);
-        return () => h(DaraGrid, { ref: api.gridRef, fields, items: createRows() });
+        return () => h(DaraGrid, { ref: api.gridRef, fields, items: createRows(), rowIdField: 'id' });
       },
     });
 
@@ -327,6 +327,9 @@ describe('useDaraGrid', () => {
 
     expect(api.isReady.value).toBe(true);
     expect(api.getItems()).toHaveLength(2);
+    expect(api.extractRowId(api.instance.value?.getItemById('a'))).toBe('a');
+    expect(api.updateItems([{ id: 'a', name: '갱신' }])).toBe(1);
+    expect(api.getItemById('a').name).toBe('갱신');
     expect(onReady).toHaveBeenCalledWith(api.instance.value);
     for (const name of INSTANCE_METHOD_NAMES) {
       expect(typeof (api as any)[name]).toBe('function');
