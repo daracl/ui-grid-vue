@@ -1,8 +1,7 @@
 {
   "name": "@daracl/grid-vue",
-  "version": "0.1.1",
+  "version": "0.0.48",
   "type": "module",
-  "sideEffects": false,
   "description": "Vue 3 wrapper components for @daracl/grid",
   "author": {
     "name": "daracl",
@@ -11,7 +10,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/daracl/ui-grid-vue.git"
+    "url": "git+https://github.com/daracl/ui-grid-vue.git"
   },
   "license": "MIT",
   "keywords": [
@@ -40,8 +39,7 @@
     "vue": "^3.4.0"
   },
   "dependencies": {
-    "@daracl/core": "^0.0.15",
-    "@daracl/grid": "file:../ui-grid"
+    "@daracl/grid": "0.0.47"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
@@ -62,5 +60,12 @@
     "build:sync": "npm run sync:grid && npm run build",
     "test": "vitest run",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
-  }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

@@ -1,10 +1,7 @@
 /**
  * @daracl/grid-vue 공개 타입
  *
- * 가능한 한 @daracl/grid(core)가 제공하는 타입을 그대로 재사용한다.
- * core의 `dist/types/**.d.ts`는 내부 경로 별칭(`@/`, `@t/`)을 사용하므로
- * 이 패키지의 tsconfig.json / vite.config.ts에서 동일한 별칭을
- * `node_modules/@daracl/grid/dist` 로 매핑해 두었다.
+ * 소비자 프로젝트에서도 해석할 수 있도록 @daracl/grid가 export하는 경로에서 타입을 가져온다.
  */
 import type { DaraGrid as CoreDaraGrid, PdfExportOptions, ExcelExportOptions, CsvExportOptions, JsonExportOptions } from '@daracl/grid';
 import type { ComputedRef, ShallowRef, WatchStopHandle } from 'vue';
@@ -15,17 +12,17 @@ import type {
   HoverMode,
   SearchDirection,
   SelectionMode,
-} from '@/constants';
-import type { BodyStyle, ThemeType } from '@/constantStyles';
+} from '@daracl/grid/dist/constants.js';
+import type { BodyStyle, ThemeType } from '@daracl/grid/dist/constantStyles.js';
 import type {
   AddRowOptions,
   OptionCallback,
   RowId,
   RowSelectOptions,
   SearchMode,
-} from '@t/Common';
-import type { FieldItem } from '@t/GridField';
-import type { EditRendererInfo, ViewRendererInfo } from '@t/RendererInfo';
+} from '@daracl/grid/dist/types/Common.js';
+import type { FieldItem } from '@daracl/grid/dist/types/GridField.js';
+import type { EditRendererInfo, ViewRendererInfo } from '@daracl/grid/dist/types/RendererInfo.js';
 import type {
   AsideOptions,
   BodyOptions,
@@ -39,7 +36,7 @@ import type {
   ToolbarOptions,
   TreeOptions,
   ValueFormatter,
-} from '@t/GridOptions';
+} from '@daracl/grid/dist/types/GridOptions.js';
 import type {
   DataSourceOptions,
   LoadOptions,
@@ -48,11 +45,11 @@ import type {
   RemoveOptions,
   RemoveSummary,
   SaveSummary,
-} from '@t/DataSource';
-import type { Message } from '@t/Message';
-import type { PagingInfo } from '@t/PagingInfo';
-import type { SummaryOptions, SummaryItem } from '@t/Summary';
-import type { ContextMenuOptions } from '@t/ContenxtMenu';
+} from '@daracl/grid/dist/types/DataSource.js';
+import type { Message } from '@daracl/grid/dist/types/Message.js';
+import type { PagingInfo } from '@daracl/grid/dist/types/PagingInfo.js';
+import type { SummaryOptions, SummaryItem } from '@daracl/grid/dist/types/Summary.js';
+import type { ContextMenuOptions } from '@daracl/grid/dist/types/ContenxtMenu.js';
 
 export type {
   PdfExportOptions,

@@ -382,13 +382,8 @@ import type {
 } from '@daracl/grid-vue';
 ```
 
-core의 `dist/types/**.d.ts`는 내부적으로 `@/`, `@t/` 경로 별칭을 사용해서 배포되는데,
-core 저장소 밖에서는 그대로 resolve되지 않기 때문에 이 패키지의 `tsconfig.json` /
-`vite.config.ts`에서 동일한 별칭을 `node_modules/@daracl/grid/dist`로 매핑해 재사용하고
-있습니다(별도 타입을 새로 만들지 않고 최대한 core 타입을 재사용하기 위함). 다만 core가
-배포하는 `GridOptions.theme` 필드 타입 선언(`THEME_TYPE`)은 실제로 존재하지 않는 이름을
-import하는 core 자체의 타입 버그라서, `ThemeType`(`'light' | 'dark'`)만 grid-vue에서
-별도로 재선언했습니다.
+공개 타입 선언은 `@daracl/grid`가 export하는 경로를 사용합니다. 소비자 프로젝트에서
+코어 타입을 해석하기 위한 별도의 경로 별칭 설정은 필요하지 않습니다.
 
 core의 옵션 타입들(`ToolbarOptions`, `TreeOptions`, `SummaryOptions`, `ContextMenuOptions` 등)은
 중첩된 값까지 모두 `.d.ts`상 필수 필드로 선언되어 있지만, 실제로는 `uitest/*.html` 전반에서
@@ -445,12 +440,17 @@ Vite library mode로 `src/index.ts`를 ESM(`dist/grid-vue.js`)과 CJS(`dist/grid
 빌드하고, `vue-tsc`로 `dist/index.d.ts`를 생성하며, CSS는 `dist/style.css`로 추출됩니다.
 `vue`와 `@daracl/grid`는 외부 의존성(`external`)으로 번들에서 제외합니다.
 
-## Version compatibility
+## 버전 호환성과 npm 배포
 
-| @daracl/grid-vue | @daracl/grid | vue    |
-| ------------------ | -------------- | ------ |
-| 0.1.x               | ^0.0.2          | ^3.4.0 |
+`@daracl/grid-vue@0.0.48`은 npm의 `@daracl/grid@0.0.47`과 Vue `^3.4.0`을 사용합니다.
+로컬 코어를 개발 중에 확인하려면 `npm run sync:grid`를 사용하고, 공개 코어 버전으로 복원하려면
+`npm ci`를 실행합니다.
 
-이 저장소는 개발 중 `@daracl/grid`를 로컬 형제 디렉터리(`file:../ui-grid`)를 통해
-참조합니다. 실제로 npm에 배포할 때는 `package.json`의 `dependencies["@daracl/grid"]`를
-`file:../ui-grid` 대신 registry에 배포된 버전 범위(예: `^0.0.2`)로 바꿔야 합니다.
+`main`에 푸시한 변경에 `package.json` 버전 변경이 포함되면 GitHub Actions가
+`npm ci`, 타입 검사, 테스트, 빌드, 패키징 확인을 거쳐 npm에 공개 배포합니다.
+GitHub Actions의 **Publish to npm** 워크플로를 `main`에서 수동 실행할 수도 있습니다.
+
+- 기본 인증은 OIDC입니다. npm의 Trusted Publisher 설정에 소유자 `daracl`, 저장소
+  `ui-grid-vue`, 워크플로 파일 `publish-npm.yml`을 등록하고 `npm publish`를 허용합니다.
+- 토큰 인증을 사용하려면 GitHub 저장소 변수 `NPM_AUTH_MODE`를 `token`으로 설정하고,
+  패키지를 게시할 권한이 있는 npm 토큰을 저장소 시크릿 `NPM_TOKEN`에 등록합니다.
