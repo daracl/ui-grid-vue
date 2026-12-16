@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { DaraGrid } from '@daracl/grid-vue';
 import type { GridFieldOption, RowMoveEventParams } from '@daracl/grid-vue';
+import { DaraGrid } from '@daracl/grid-vue';
+import { ref } from 'vue';
 import { EMPLOYEE_DATA, EMPLOYEE_FIELDS } from '../sampleData';
 
 // uitest/moveRow.html 대응: body.rowMove(단일행 드래그) -> row-move-* emit

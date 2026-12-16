@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { DaraGrid } from '@daracl/grid-vue';
 import type { GridFieldOption } from '@daracl/grid-vue';
+import { DaraGrid } from '@daracl/grid-vue';
 
 const fields: GridFieldOption[] = [
   { name: 'name', label: '이름', width: 120, sort: true },
@@ -17,12 +17,10 @@ const items = [
 ];
 
 function onCellClick(cellInfo: any) {
-  // eslint-disable-next-line no-console
   console.log('cell-click', cellInfo);
 }
 
 function onCellDblClick(cellInfo: any) {
-  // eslint-disable-next-line no-console
   console.log('cell-dbl-click', cellInfo);
 }
 </script>

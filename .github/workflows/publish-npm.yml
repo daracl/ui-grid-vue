@@ -19,11 +19,11 @@ jobs:
     outputs:
       changed: ${{ steps.version.outputs.changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - name: Check the package version
@@ -54,24 +54,33 @@ jobs:
     env:
       NPM_AUTH_MODE: ${{ vars.NPM_AUTH_MODE || 'oidc' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      # Node 를 먼저 준비하고 pnpm 을 설치한다(pnpm/action-setup v6 권장 순서).
+      # setup-node 는 packageManager(pnpm) 를 보고 캐시를 켜는데 그 시점에는 pnpm 이 없어 실패하므로 끄고,
+      # pnpm store 캐시는 pnpm/action-setup 의 cache 로 한다.
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
-          cache: npm
+          package-manager-cache: false
+      # pnpm 버전은 package.json 의 packageManager 를 따른다
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
       - name: Validate authentication mode
         run: |
           case "$NPM_AUTH_MODE" in
             oidc|token) ;;
             *) echo 'NPM_AUTH_MODE must be oidc or token.' >&2; exit 1 ;;
           esac
+      # npm 은 패키징 확인과 배포(Trusted Publishing)에만 쓴다
       - run: npm install --global npm@11
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm run typecheck
+      - run: pnpm test
+      - run: pnpm run build
       - run: npm pack --dry-run
       - name: Publish with Trusted Publishing
         if: env.NPM_AUTH_MODE == 'oidc'

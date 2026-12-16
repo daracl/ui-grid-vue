@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { DaraGrid } from '@daracl/grid-vue';
 import type { GridFieldOption } from '@daracl/grid-vue';
+import { DaraGrid } from '@daracl/grid-vue';
+import { ref } from 'vue';
 import { EMPLOYEE_DATA } from '../sampleData';
 
 // uitest/headerHelp.html 대응: header.help(전역) + field.headerHelp(컬럼별) 콜백 확인

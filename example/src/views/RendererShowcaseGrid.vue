@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { DaraGrid } from '@daracl/grid-vue';
 import type { GridFieldOption } from '@daracl/grid-vue';
+import { DaraGrid } from '@daracl/grid-vue';
 import { EMPLOYEE_DATA } from '../sampleData';
 
 // uitest/renderer.html / edit.html 대응: 다양한 view renderer / editRenderer 타입 pass-through 확인

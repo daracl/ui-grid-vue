@@ -18,7 +18,9 @@
 - TypeScript는 `strict: true`, `moduleResolution: Bundler`, target ES2020, `isolatedModules: true`다. SFC 검사는 `vue-tsc`로 한다.
 - 기존 파일에 맞춰 공백 2칸, 작은따옴표, 세미콜론, `import type`, Vue SFC 형식을 따른다. 새 설명·주석은 특별한 요청이 없으면 한국어로 작성한다.
 - 이 프로젝트의 `@/`는 자체 `src/`가 아니라 **`node_modules/@daracl/grid/dist/`**를 가리킨다. `@t/`는 코어의 `dist/types/`다. 문서 사이트 등의 별칭 관례를 가져오지 않는다.
-- 현재 lint/format npm 스크립트나 별도의 ESLint·Prettier 설정은 확인되지 않는다. 주석의 `eslint-disable`만으로 ESLint가 구성됐다고 판단하지 않는다.
+- 패키지 관리자는 pnpm이다(`package.json`의 `packageManager`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`). `npm install`·`yarn`을 쓰지 않는다. npm은 패키징 확인과 배포에만 쓴다.
+- lint와 포맷은 ESLint + Stylelint가 맡는다(`eslint.config.mjs`, `stylelint.config.mjs`, 공통 규칙은 `@daracl/lint-config`). `pnpm lint`로 검사하고 `pnpm lint:fix`로 자동 수정한다. Prettier는 쓰지 않는다. import 순서는 ESLint가 정렬하고, 템플릿 속성 값은 큰따옴표를 쓴다.
+- 공개 이벤트 이름은 kebab-case(`cell-click` 등)이므로 `vue/custom-event-name-casing`은 꺼 두었다. 이벤트 이름을 규칙에 맞추려고 바꾸지 않는다.
 
 ## 3. 구조
 
@@ -124,17 +126,19 @@
 
 | 명령 | 실제 동작 |
 | --- | --- |
-| `npm run dev` | example 설정으로 Vite 실행. 포트 5179, 브라우저 자동 열기, 코어 자동 동기화 없음 |
-| `npm run sync:grid` | 형제 코어에서 build → npm pack → 이 저장소 node_modules에 복사 설치 |
-| `npm run sync:grid -- --skip-build` | 기존 코어 dist/style을 pack하여 설치. 코어 재빌드 생략 |
-| `npm run build` | Vite 라이브러리 번들 → vue-tsc 선언 생성. 코어 동기화 없음 |
-| `npm run build:sync` | sync:grid 실행 후 래퍼 빌드. 형제 코어 재빌드와 설치가 포함됨 |
-| `npm run typecheck` | 루트 tsconfig의 src·test 타입 검사. example 앱은 별도 |
-| `npm run test` | Vitest 단발 실행 |
+| `pnpm run dev` | example 설정으로 Vite 실행. 포트 5179, 브라우저 자동 열기, 코어 자동 동기화 없음 |
+| `pnpm run sync:grid` | 형제 코어에서 build → 배포 대상(`files`: dist, style)과 package.json을 이 저장소 node_modules에 복사. 의존성은 다시 설치하지 않는다 |
+| `pnpm run sync:grid --skip-build` | 기존 코어 dist/style을 그대로 복사. 코어 재빌드 생략 |
+| `pnpm install --force` | sync로 바꾼 코어를 잠금 파일의 공개 버전으로 복원 |
+| `pnpm lint` | ESLint(`eslint .`) + Stylelint(`src`·`example/src`의 css·scss·vue). 자동 수정은 `pnpm lint:fix` |
+| `pnpm run build` | Vite 라이브러리 번들 → vue-tsc 선언 생성. 코어 동기화 없음 |
+| `pnpm run build:sync` | sync:grid 실행 후 래퍼 빌드. 형제 코어 재빌드와 설치가 포함됨 |
+| `pnpm run typecheck` | 루트 tsconfig의 src·test 타입 검사. example 앱은 별도 |
+| `pnpm run test` | Vitest 단발 실행 |
 
 - 스크립트의 기본 상대 구조는 `../ui-grid`다. 코어를 읽는 것과 코어 build가 해당 저장소 dist를 쓰는 것은 구분한다.
 - 사용자가 이미 빌드된 코어 반영을 요청하면 `--skip-build`를 고려한다. 문서만 수정할 때 sync·의존성 설치·형제 저장소 빌드를 실행하지 않는다.
-- sync 스크립트는 `.grid-pack/`에 tarball을 만들고 종료 시 정리하며, 코어 peer dependencies도 설치한다. `--no-save --legacy-peer-deps` 등 현재 설치 동작을 이해하고 package/lockfile 차이를 확인한다.
+- sync 스크립트는 `node_modules/@daracl/grid`의 실제 경로(`node_modules/.pnpm` 안)가 이 저장소 안인지 확인한 뒤 dist·style·package.json을 지우고 새로 복사한다. pnpm store의 하드 링크 원본을 건드리지 않으려고 덮어쓰지 않고 지운 뒤 복사한다. package.json과 lockfile은 바꾸지 않으며, 코어의 의존성 선언이 달라졌으면 경고만 출력한다.
 - sync 실행 후에는 symlink가 아니라 복사 패키지를 사용하므로 코어 소스 수정이 즉시 반영된다고 가정하지 않는다. 설치된 `node_modules/@daracl/grid`와 형제 저장소를 구분한다.
 - 루트 Vite는 `vue`, `@daracl/grid`를 external로 둔다. 배포 파일은 `dist/grid-vue.js`, `grid-vue.cjs`, `index.d.ts`, `style.css`와 관련 산출물이다.
 - 패키지의 main/module/types/exports/files와 실제 산출물을 함께 확인한다. 배포 준비 명목으로 `file:` 의존성·버전·peer 범위를 임의로 바꾸지 않는다.
@@ -145,9 +149,9 @@
 - 새 데모는 `example/src/views/`에 작성하고 `App.vue`의 import·탭 목록을 갱신한다. 현재 Vue Router 기반 앱이 아니다.
 - 공유 데이터는 필요하면 `sampleData.ts`를 재사용한다. 예제 간 원본 행 객체 공유에 따른 수정 전파를 고려하고 개인정보를 사용하지 않는다.
 - 코어 API 사용법은 실제 구현과 공개 선언을 확인한다. 예제만을 위해 래퍼가 지원하지 않는 prop을 존재하는 것처럼 만들지 않는다.
-- 코드 변경의 기본 검증은 `npm run typecheck`, `npm run test`, `npm run build`다. 관련된 검사부터 수행하고 실패 원인을 구분한다.
-- 예제 변경은 `npm exec -- vue-tsc -p example/tsconfig.json --noEmit`과 예제 화면을 확인한다. 예제 번들 검증이 필요하면 `npm exec -- vite build --config example/vite.config.ts`를 사용한다. 루트 build만으로 example 타입 검사가 완료됐다고 하지 않는다.
-- 집중 검사는 `npm run test -- test/DaraGrid.spec.ts` 또는 `npm run test -- test/vueIntegration.spec.ts`처럼 파일을 지정한다.
+- 코드 변경의 기본 검증은 `pnpm lint`, `pnpm run typecheck`, `pnpm run test`, `pnpm run build`다. 관련된 검사부터 수행하고 실패 원인을 구분한다.
+- 예제 변경은 `pnpm exec vue-tsc -p example/tsconfig.json --noEmit`과 예제 화면을 확인한다. 예제 번들 검증이 필요하면 `pnpm exec vite build --config example/vite.config.ts`를 사용한다. 루트 build만으로 example 타입 검사가 완료됐다고 하지 않는다.
+- 집중 검사는 `pnpm run test test/DaraGrid.spec.ts` 또는 `pnpm run test test/vueIntegration.spec.ts`처럼 파일을 지정한다.
 - `DaraGrid.spec.ts`는 실제 코어를 사용하는 기본·반응성 검사이고, `vueIntegration.spec.ts`는 Vue 연계·라이프사이클을 검증한다. 전역 옵션 누적은 별도 파일 테스트를 참고한다.
 - jsdom에는 실제 레이아웃과 canvas 구현이 없다. setup canvas stub·테스트용 너비 mock이 통과해도 화면 너비·스크롤·포인터·레이어가 실제 브라우저에서 정상이라는 뜻은 아니다.
 - watcher·재생성 변경은 동일 내용의 새 객체, 변경된 콜백, items/paging 변경 시 인스턴스 유지, ready/before-destroy 순서를 검증한다.
@@ -159,8 +163,8 @@
 
 - 사용자 미커밋 변경을 보존한다. 특히 컴포넌트·타입·README·예제·테스트에 이미 진행 중인 변경이 있을 수 있다.
 - `dist/`, `example/dist/`, `node_modules/`는 생성·설치 결과다. 직접 수정해 기능을 고치지 않는다.
-- `.grid-pack/` 정리나 재생성처럼 삭제가 필요한 코드는 대상 절대 경로가 의도한 저장소 안에 있는지 먼저 검증한다. 심볼릭 링크도 고려한다.
+- sync 스크립트의 복사 대상 정리처럼 삭제가 필요한 코드는 대상 절대 경로가 의도한 저장소 안에 있는지 먼저 검증한다. 심볼릭 링크도 고려한다.
 - 형제 `ui-grid`의 버그와 Vue 래퍼의 버그를 구분한다. 라이브러리 전체 수정·의존성 교체·버전 상향·발행은 요청 범위 밖이면 진행하지 않는다.
-- `.github/workflows/publish-npm.yml`은 `main`의 패키지 버전 변경 또는 수동 실행 시 npm 배포를 수행한다. 공개 레지스트리에서 `npm ci`로 설치한 뒤 타입 검사·테스트·빌드·패키징 확인을 실행한다.
+- `.github/workflows/publish-npm.yml`은 `main`의 패키지 버전 변경 또는 수동 실행 시 npm 배포를 수행한다. 공개 레지스트리에서 `pnpm install --frozen-lockfile`로 설치한 뒤 lint·타입 검사·테스트·빌드·패키징 확인을 실행한다.
 - README와 소스가 다르면 현재 구현을 우선하고 차이를 명시한다. 과거 코어 호환성 표나 타입 버그 주석을 현재 사실로 단정하지 않는다.
 - 완료 보고에는 변경 파일·동작·검증 결과·미실행 항목이나 제한을 간결하게 적는다.

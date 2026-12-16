@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { DaraGrid } from '@daracl/grid-vue';
 import type { GridFieldOption } from '@daracl/grid-vue';
+import { DaraGrid } from '@daracl/grid-vue';
+import { ref } from 'vue';
 
 const fields: GridFieldOption[] = [
   { name: 'name', label: '이름', width: 120, editable: true, editRenderer: { type: 'text', required: true } },

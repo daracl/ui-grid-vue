@@ -3,16 +3,13 @@
  *
  * 소비자 프로젝트에서도 해석할 수 있도록 @daracl/grid가 export하는 경로에서 타입을 가져온다.
  */
-import type { DaraGrid as CoreDaraGrid, PdfExportOptions, ExcelExportOptions, CsvExportOptions, JsonExportOptions } from '@daracl/grid';
-import type { ComputedRef, ShallowRef, WatchStopHandle } from 'vue';
-
+import type { DaraGrid as CoreDaraGrid, CsvExportOptions, ExcelExportOptions, JsonExportOptions, PdfExportOptions } from '@daracl/grid';
 import type {
-  AddItemPosition,
   DeleteMode,
   HoverMode,
-  SearchDirection,
   SelectionMode,
 } from '@daracl/grid/dist/constants.js';
+
 import type { BodyStyle, ThemeType } from '@daracl/grid/dist/constantStyles.js';
 import type {
   AddRowOptions,
@@ -21,8 +18,17 @@ import type {
   RowSelectOptions,
   SearchMode,
 } from '@daracl/grid/dist/types/Common.js';
+import type { ContextMenuOptions } from '@daracl/grid/dist/types/ContenxtMenu.js';
+import type {
+  DataSourceOptions,
+  LoadOptions,
+  LoadResult,
+  RemoteParams,
+  RemoveOptions,
+  RemoveSummary,
+  SaveSummary,
+} from '@daracl/grid/dist/types/DataSource.js';
 import type { FieldItem } from '@daracl/grid/dist/types/GridField.js';
-import type { EditRendererInfo, ViewRendererInfo } from '@daracl/grid/dist/types/RendererInfo.js';
 import type {
   AsideOptions,
   BodyOptions,
@@ -37,56 +43,48 @@ import type {
   TreeOptions,
   ValueFormatter,
 } from '@daracl/grid/dist/types/GridOptions.js';
-import type {
-  DataSourceOptions,
-  LoadOptions,
-  LoadResult,
-  RemoteParams,
-  RemoveOptions,
-  RemoveSummary,
-  SaveSummary,
-} from '@daracl/grid/dist/types/DataSource.js';
 import type { Message } from '@daracl/grid/dist/types/Message.js';
 import type { PagingInfo } from '@daracl/grid/dist/types/PagingInfo.js';
-import type { SummaryOptions, SummaryItem } from '@daracl/grid/dist/types/Summary.js';
-import type { ContextMenuOptions } from '@daracl/grid/dist/types/ContenxtMenu.js';
+import type { EditRendererInfo, ViewRendererInfo } from '@daracl/grid/dist/types/RendererInfo.js';
+import type { SummaryItem, SummaryOptions } from '@daracl/grid/dist/types/Summary.js';
+import type { ComputedRef, ShallowRef, WatchStopHandle } from 'vue';
 
 export type {
-  PdfExportOptions,
-  ExcelExportOptions,
-  CsvExportOptions,
-  JsonExportOptions,
-  SummaryItem,
   AddRowOptions,
   AsideOptions,
   BodyOptions,
   BodyStyle,
   ContextMenuOptions,
   CoreDaraGrid,
+  CsvExportOptions,
   DataSourceOptions,
   DeleteMode,
+  ExcelExportOptions,
   FieldItem,
   FooterOptions,
   GridOptions,
   HeaderOptions,
   HoverMode,
+  JsonExportOptions,
   LoadOptions,
   LoadResult,
   Message,
   OptionCallback,
   PagingInfo,
   PagingParam,
+  PdfExportOptions,
   RemoteParams,
   RemoveOptions,
   RemoveSummary,
   RowId,
   RowMoveEventParams,
   RowSelectOptions,
+  SaveSummary,
   ScrollOptions,
   SearchMode,
-  SaveSummary,
   SearchOptions,
   SelectionMode,
+  SummaryItem,
   SummaryOptions,
   ThemeType,
   ToolbarOptions,
@@ -149,8 +147,8 @@ export type DeepPartial<T> = T extends (...args: any[]) => any
  * `isString(field.renderer)`인 경우를 별도로 처리하는, 문자열 단축 표기('checkbox', 'switch',
  * 'dropdown' 등)도 실제로 지원하지만 core `.d.ts`에는 반영되어 있지 않아 여기서 보강한다.
  */
-export type GridFieldOption = Omit<DeepPartial<FieldItem>, 'children' | 'renderer' | 'editRenderer'> &
-  Pick<FieldItem, 'name'> & {
+export type GridFieldOption = Omit<DeepPartial<FieldItem>, 'children' | 'renderer' | 'editRenderer'>
+  & Pick<FieldItem, 'name'> & {
     renderer?: string | DeepPartial<ViewRendererInfo>;
     editRenderer?: string | DeepPartial<EditRendererInfo>;
     children?: GridFieldOption[];

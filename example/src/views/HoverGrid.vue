@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { DaraGrid } from '@daracl/grid-vue';
 import type { GridFieldOption, HoverMode } from '@daracl/grid-vue';
+import { DaraGrid } from '@daracl/grid-vue';
+import { ref } from 'vue';
 import { EMPLOYEE_DATA, EMPLOYEE_FIELDS } from '../sampleData';
 
 // uitest/hover.html 대응: hoverMode를 Vue 쪽 상태로 바꿔서 props reactive 반영 확인 (core setter 없어 재생성됨)

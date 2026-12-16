@@ -1,6 +1,6 @@
 ﻿<script setup lang="ts">
-import { DaraGrid } from '@daracl/grid-vue';
 import type { GridFieldOption } from '@daracl/grid-vue';
+import { DaraGrid } from '@daracl/grid-vue';
 
 const items = [
   { id: 1, kind: 'number', value: '10' },
@@ -11,7 +11,10 @@ const items = [
 const fields: GridFieldOption[] = [
   { name: 'kind', label: '종류', width: 160, editable: true, editRenderer: { type: 'text' } },
   {
-    name: 'value', label: '값', width: 240, editable: true,
+    name: 'value',
+    label: '값',
+    width: 240,
+    editable: true,
     editRenderer: {
       type: 'dependent',
       cases: [
@@ -22,7 +25,6 @@ const fields: GridFieldOption[] = [
     },
   },
 ];
-
 </script>
 
 <template>

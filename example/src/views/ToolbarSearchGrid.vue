@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import type { DaraGridInstance, DeepPartial, GridFieldOption, ToolbarOptions } from '@daracl/grid-vue';
 import { DaraGrid } from '@daracl/grid-vue';
-import type { GridFieldOption, DaraGridInstance, DeepPartial, ToolbarOptions } from '@daracl/grid-vue';
+import { ref } from 'vue';
 import { EMPLOYEE_DATA, EMPLOYEE_FIELDS } from '../sampleData';
 
 // uitest/toolbarSearch.html 대응: toolbar의 renderer:'search' 아이템에서 core search() API 직접 호출

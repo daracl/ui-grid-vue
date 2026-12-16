@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { ColumnNode } from '../columns';
+
+import type { DaraGridColumnProps, GridFieldOption } from '../types';
 /**
  * 선언형 컬럼 정의 컴포넌트.
  *
@@ -7,9 +10,7 @@
  * `<DaraGridColumn>` 안에 다시 `<DaraGridColumn>`을 넣으면 헤더 그룹(children)이 된다.
  */
 import { inject, onBeforeUnmount, onMounted, provide, ref, shallowReactive } from 'vue';
-
-import { COLUMN_REGISTRY_KEY, createColumnRegistry, type ColumnNode } from '../columns';
-import type { DaraGridColumnProps, GridFieldOption } from '../types';
+import { COLUMN_REGISTRY_KEY, createColumnRegistry } from '../columns';
 
 defineOptions({ name: 'DaraGridColumn' });
 
@@ -41,7 +42,6 @@ const FIELD_PROP_KEYS = [
 
 const parentRegistry = inject(COLUMN_REGISTRY_KEY, null);
 if (!parentRegistry) {
-  // eslint-disable-next-line no-console
   console.warn('[DaraGridColumn] <DaraGrid> 또는 <DaraGridColumn> 안에서 사용해야 합니다.');
 }
 

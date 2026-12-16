@@ -1,4 +1,23 @@
 <script setup lang="ts">
+import type { ColumnNode } from '../columns';
+import type {
+  AddRowOptions,
+  BodyOptions,
+  DaraGridEmits,
+  DaraGridProps,
+  DaraGridSlots,
+  DataSourceOptions,
+  FieldItem,
+  GridFieldOption,
+  GridOptions,
+  LoadOptions,
+  RemoteParams,
+  RemoveOptions,
+  RowId,
+  RowSelectOptions,
+  SearchMode,
+} from '../types';
+
 /**
  * @daracl/grid(core) JS Grid 엔진을 감싸는 Vue 3 wrapper 컴포넌트.
  *
@@ -28,25 +47,7 @@ import {
   toRaw,
   watch,
 } from 'vue';
-
-import { buildColumnFields, COLUMN_REGISTRY_KEY, createColumnRegistry, type ColumnNode } from '../columns';
-import type {
-  AddRowOptions,
-  BodyOptions,
-  DaraGridEmits,
-  DaraGridProps,
-  DaraGridSlots,
-  DataSourceOptions,
-  FieldItem,
-  GridFieldOption,
-  GridOptions,
-  LoadOptions,
-  RemoteParams,
-  RemoveOptions,
-  RowId,
-  RowSelectOptions,
-  SearchMode,
-} from '../types';
+import { buildColumnFields, COLUMN_REGISTRY_KEY, createColumnRegistry } from '../columns';
 
 // 슬롯을 쓰지 않으면 기존과 동일하게 grid 컨테이너가 루트 엘리먼트다(템플릿 루트에 주석을 두면 fragment가 되므로 두지 않는다).
 // class/style 등 선언하지 않은 속성은 래퍼 사용 여부와 관계없이 항상 grid 컨테이너에 적용한다.
@@ -104,8 +105,8 @@ function isOptionEqual(a: unknown, b: unknown, seen = new WeakMap<object, unknow
 
   return keysA.every(
     (key) =>
-      Object.prototype.hasOwnProperty.call(b, key) &&
-      isOptionEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], seen),
+      Object.prototype.hasOwnProperty.call(b, key)
+      && isOptionEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], seen),
   );
 }
 

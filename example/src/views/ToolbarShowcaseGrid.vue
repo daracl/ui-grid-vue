@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import type { DeepPartial, GridFieldOption, ToolbarOptions } from '@daracl/grid-vue';
 import { DaraGrid } from '@daracl/grid-vue';
-import type { GridFieldOption, DeepPartial, ToolbarOptions } from '@daracl/grid-vue';
 import { EMPLOYEE_DATA, EMPLOYEE_FIELDS } from '../sampleData';
 
 // uitest/toolbar.html 대응: toolbar 내 다양한 renderer 타입(choice/dropdown/switch/date/number/search/html/button) 확인

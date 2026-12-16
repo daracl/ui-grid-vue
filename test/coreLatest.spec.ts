@@ -1,8 +1,7 @@
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, nextTick } from 'vue';
 import { DaraGrid, useDaraGrid } from '../src';
-import { defineComponent, h } from 'vue';
 
 const fields = [{ name: 'region', label: '지역' }, { name: 'amount', label: '매출' }];
 const rows = () => [{ id: 'a', region: '서울', amount: 10 }, { id: 'b', region: '서울', amount: 30 }];

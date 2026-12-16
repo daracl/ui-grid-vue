@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import type { DeepPartial, GridFieldOption, SelectionMode, ToolbarOptions } from '@daracl/grid-vue';
 import { DaraGrid } from '@daracl/grid-vue';
-import type { GridFieldOption, SelectionMode, DeepPartial, ToolbarOptions } from '@daracl/grid-vue';
+import { ref } from 'vue';
 import { EMPLOYEE_DATA, EMPLOYEE_FIELDS } from '../sampleData';
 
 // uitest/selection.html 대응: 그리드 내장 toolbar(choice)에서 change 콜백으로 Vue쪽 selectionMode ref를 갱신

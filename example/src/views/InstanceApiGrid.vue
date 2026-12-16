@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import type { DaraGridInstance, GridFieldOption } from '@daracl/grid-vue';
 import { DaraGrid } from '@daracl/grid-vue';
-import type { GridFieldOption, DaraGridInstance } from '@daracl/grid-vue';
+import { ref } from 'vue';
 
 const fields: GridFieldOption[] = [
   { name: 'name', label: '이름', width: 120, editable: true, editRenderer: { type: 'text' } },
@@ -29,7 +29,6 @@ function removeChecked() {
 }
 
 function logChangedItems() {
-  // eslint-disable-next-line no-console
   console.log('changed items', gridRef.value?.getChangedItems());
 }
 </script>

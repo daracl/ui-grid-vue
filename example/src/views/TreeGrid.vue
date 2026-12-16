@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { DaraGrid } from '@daracl/grid-vue';
 import type { DaraGridInstance } from '@daracl/grid-vue';
+import { DaraGrid } from '@daracl/grid-vue';
+import { ref } from 'vue';
 import { TREE_CHILD_DATA, TREE_CHILD_FIELDS } from '../sampleData';
 
 // uitest/tree.html 대응: children 구조 tree 데이터 + expandAll/collapseAll instance API

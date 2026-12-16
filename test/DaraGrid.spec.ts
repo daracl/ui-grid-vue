@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { nextTick, reactive } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
+import { nextTick, reactive } from 'vue';
 
 import { DaraGrid } from '../src';
 

@@ -407,8 +407,8 @@ core의 `style/daracl.grid.scss`를 그대로 재노출하며, 별도의 테마 
 ## Example 앱
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 `example/` 아래에 core `uitest/*.html`에 대응하는 데모 화면들과, v-model·`<DaraGridColumn>`·슬롯·
@@ -419,7 +419,7 @@ npm run dev
 ## 테스트
 
 ```bash
-npm run test
+pnpm run test
 ```
 
 Vitest + `@vue/test-utils` 기반으로 mount, unmount 시 destroy 호출, props 전달, cell-click
@@ -433,7 +433,7 @@ context를 구현하지 않아 core가 컬럼 텍스트 너비 계산에 사용�
 ## Build
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 Vite library mode로 `src/index.ts`를 ESM(`dist/grid-vue.js`)과 CJS(`dist/grid-vue.cjs`)로
@@ -443,11 +443,11 @@ Vite library mode로 `src/index.ts`를 ESM(`dist/grid-vue.js`)과 CJS(`dist/grid
 ## 버전 호환성과 npm 배포
 
 `@daracl/grid-vue@0.0.48`은 npm의 `@daracl/grid@0.0.47`과 Vue `^3.4.0`을 사용합니다.
-로컬 코어를 개발 중에 확인하려면 `npm run sync:grid`를 사용하고, 공개 코어 버전으로 복원하려면
-`npm ci`를 실행합니다.
+로컬 코어를 개발 중에 확인하려면 `pnpm run sync:grid`를 사용하고, 공개 코어 버전으로 복원하려면
+`pnpm install --force`를 실행합니다.
 
 `main`에 푸시한 변경에 `package.json` 버전 변경이 포함되면 GitHub Actions가
-`npm ci`, 타입 검사, 테스트, 빌드, 패키징 확인을 거쳐 npm에 공개 배포합니다.
+`pnpm install --frozen-lockfile`, lint, 타입 검사, 테스트, 빌드, 패키징 확인을 거쳐 npm에 공개 배포합니다.
 GitHub Actions의 **Publish to npm** 워크플로를 `main`에서 수동 실행할 수도 있습니다.
 
 - 기본 인증은 OIDC입니다. npm의 Trusted Publisher 설정에 소유자 `daracl`, 저장소

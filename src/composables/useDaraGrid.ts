@@ -1,8 +1,8 @@
 import type { DaraGrid as CoreDaraGrid } from '@daracl/grid';
-import { computed, shallowRef, watch } from 'vue';
-
-import { INSTANCE_METHOD_NAMES } from '../instanceMethods';
 import type { DaraGridInstance, UseDaraGridReturn } from '../types';
+
+import { computed, shallowRef, watch } from 'vue';
+import { INSTANCE_METHOD_NAMES } from '../instanceMethods';
 
 /**
  * `<DaraGrid>` template ref와 인스턴스 메서드를 묶어 제공하는 composable.

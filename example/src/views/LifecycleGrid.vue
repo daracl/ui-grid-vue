@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import type { BodyStyle, GridFieldOption, ThemeType } from '@daracl/grid-vue';
 import { DaraGrid } from '@daracl/grid-vue';
-import type { GridFieldOption, ThemeType, BodyStyle } from '@daracl/grid-vue';
+import { ref } from 'vue';
 
 const fields: GridFieldOption[] = [
   { name: 'name', label: '이름', width: 120 },

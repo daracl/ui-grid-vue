@@ -1,5 +1,5 @@
-import { createApp } from 'vue';
 import { DaraGridPlugin } from '@daracl/grid-vue';
+import { createApp } from 'vue';
 
 import App from './App.vue';
 

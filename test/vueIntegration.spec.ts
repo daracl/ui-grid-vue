@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
 import { DaraGrid as CoreDaraGrid } from '@daracl/grid';
+import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue';
 

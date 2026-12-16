@@ -1,9 +1,9 @@
-import { DaraGrid as CoreDaraGrid } from '@daracl/grid';
 import type { App } from 'vue';
+import type { DaraGridPluginOptions, DeepPartial, GridOptions, Message } from './types';
 
+import { DaraGrid as CoreDaraGrid } from '@daracl/grid';
 import DaraGrid from './components/DaraGrid.vue';
 import DaraGridColumn from './components/DaraGridColumn.vue';
-import type { DaraGridPluginOptions, DeepPartial, GridOptions, Message } from './types';
 
 /**
  * 모든 grid에 공통으로 적용할 전역 기본 옵션 설정(core `DaraGrid.setDefaultOptions` 위임).

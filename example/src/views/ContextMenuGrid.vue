@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import type { ContextMenuOptions, DaraGridInstance, DeepPartial, GridFieldOption } from '@daracl/grid-vue';
 import { DaraGrid } from '@daracl/grid-vue';
-import type { GridFieldOption, DaraGridInstance, ContextMenuOptions, DeepPartial } from '@daracl/grid-vue';
+import { ref } from 'vue';
 import { EMPLOYEE_DATA, EMPLOYEE_FIELDS } from '../sampleData';
 
 // uitest/contextmenu.html 대응: contextMenu 옵션(중첩 메뉴/구분선/callback) + ref로 changeContextMenuHeader/copyData 호출

@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import type { DeepPartial, GridFieldOption, SummaryOptions } from '@daracl/grid-vue';
 import { DaraGrid } from '@daracl/grid-vue';
-import type { GridFieldOption, SummaryOptions, DeepPartial } from '@daracl/grid-vue';
 import { EMPLOYEE_DATA, EMPLOYEE_FIELDS } from '../sampleData';
 
 // uitest/summary.html 대응: summary(합계/평균) 옵션 pass-through 확인

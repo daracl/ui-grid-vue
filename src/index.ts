@@ -1,5 +1,5 @@
-import '@daracl/grid/style/daracl.grid.scss';
 import { DaraGrid as CoreDaraGrid } from '@daracl/grid';
+import '@daracl/grid/style/daracl.grid.scss';
 
 /** 코어 행 객체의 내부 ID를 반환한다. */
 export const extractRowId = CoreDaraGrid.extractRowId;

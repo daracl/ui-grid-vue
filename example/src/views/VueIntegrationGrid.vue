@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { DaraGrid, DaraGridColumn, useDaraGrid } from '@daracl/grid-vue';
 import type { RowId } from '@daracl/grid-vue';
+import { DaraGrid, DaraGridColumn, useDaraGrid } from '@daracl/grid-vue';
+import { ref } from 'vue';
 
 // Vue 연계 기능 데모: v-model:items / v-model:checked-ids, <DaraGridColumn>, useDaraGrid, before/after/empty 슬롯, ready 이벤트
 interface Row {
