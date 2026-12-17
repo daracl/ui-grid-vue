@@ -228,6 +228,36 @@ describe('DaraGrid.vue', () => {
     });
   });
 
+  it('renderer 에 switch 를 지정하면 보기 전용 switch 로 그리고 editable 이어도 값이 바뀌지 않는다', () => {
+    // jsdom 은 레이아웃이 없어 첫 행·앞쪽 컬럼만 그려지므로 switch 를 첫 컬럼에 둔다
+    const wrapper = mount(DaraGrid, {
+      props: {
+        editable: true,
+        fields: [
+          { name: 'view', label: '보기', width: 100, renderer: { type: 'switch', trueValue: 'Y', falseValue: 'N', showLabel: true } },
+          { name: 'name', label: '이름', width: 120 },
+        ],
+        items: [
+          { name: '홍길동', view: 'Y' },
+          { name: '김철수', view: 'N' },
+        ],
+      },
+      attachTo: document.body,
+    });
+    const slider = (wrapper.element as HTMLElement).querySelector<HTMLElement>('.dg-body td:not(.dg-aside) .dg-slider')!;
+
+    expect(slider.classList.contains('dg-readonly')).toBe(true);
+    expect(slider.classList.contains('dg-checked')).toBe(true);
+    expect(slider.textContent).toBe('Y');
+
+    slider.click();
+
+    expect(slider.classList.contains('dg-checked')).toBe(true);
+    expect((wrapper.vm as any).getItems().map((item: any) => item.view)).toEqual(['Y', 'N']);
+
+    wrapper.unmount();
+  });
+
   it('defineExpose로 주요 인스턴스 메서드가 노출된다', () => {
     const wrapper = mount(DaraGrid, {
       props: { fields, items: rows },

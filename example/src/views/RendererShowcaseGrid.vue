@@ -12,6 +12,8 @@ const fields: GridFieldOption[] = [
   { name: 'email', label: 'link', width: 160, editable: false, renderer: { type: 'link', refValue: (_f: unknown, v: unknown) => ({ href: `mailto:${v}`, label: v }) } },
   { name: 'desc', label: 'html', width: 140, renderer: { type: 'html' } },
   { name: 'active', label: 'switch', width: 70, renderer: 'switch', editRenderer: { type: 'switch', trueValue: 'Y', falseValue: 'N' } },
+  // 보기 전용 switch: renderer 에만 지정한다. 흐리게 표시되고 그리드가 editable 이어도 값이 바뀌지 않는다.
+  { name: 'active', label: 'switch(view)', width: 100, renderer: { type: 'switch', trueValue: 'Y', falseValue: 'N', showLabel: true } },
   {
     name: 'country',
     label: 'dropdown',
