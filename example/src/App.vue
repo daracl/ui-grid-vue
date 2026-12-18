@@ -18,6 +18,7 @@ import KeydownGrid from './views/KeydownGrid.vue';
 import LifecycleGrid from './views/LifecycleGrid.vue';
 import MoveRowGrid from './views/MoveRowGrid.vue';
 import MoveRowMultiCellGrid from './views/MoveRowMultiCellGrid.vue';
+import MoveRowTreeGrid from './views/MoveRowTreeGrid.vue';
 import MultipleGridGrid from './views/MultipleGridGrid.vue';
 import PagingGrid from './views/PagingGrid.vue';
 import RendererShowcaseGrid from './views/RendererShowcaseGrid.vue';
@@ -52,6 +53,7 @@ const tabs = [
   { key: 'hover', label: 'hoverMode', component: HoverGrid },
   { key: 'moveRow', label: 'rowMove(단일)', component: MoveRowGrid },
   { key: 'moveRowMulti', label: 'rowMove(다중)', component: MoveRowMultiCellGrid },
+  { key: 'moveRowTree', label: 'rowMove(tree)', component: MoveRowTreeGrid },
   { key: 'crudRow', label: 'CRUD(soft delete)', component: CrudRowGrid },
   { key: 'selectionMode', label: 'selectionMode 전환', component: SelectionModeGrid },
   { key: 'scrollbar', label: 'scroll 옵션', component: ScrollbarGrid },

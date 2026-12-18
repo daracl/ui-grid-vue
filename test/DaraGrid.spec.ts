@@ -258,6 +258,28 @@ describe('DaraGrid.vue', () => {
     wrapper.unmount();
   });
 
+  it('body.rowMove 의 draggable·allowChangeParent 는 코어 옵션으로 그대로 전달된다', () => {
+    const draggable = vi.fn(() => true);
+    const wrapper = mount(DaraGrid, {
+      props: {
+        fields: [{ name: 'name', label: '이름', width: 200, renderer: { type: 'tree' } }],
+        items: [{ id: 'a', name: 'A', children: [{ id: 'a1', name: 'A1' }] }],
+        tree: { expandDepth: 2 },
+        body: { rowMove: { enabled: true, dragHandle: 'name', allowChangeParent: true, draggable } },
+      },
+      attachTo: document.body,
+    });
+    const rowMove = (wrapper.vm as any).getOptions().body.rowMove;
+
+    expect(rowMove.allowChangeParent).toBe(true);
+    expect(rowMove.draggable).toBe(draggable);
+    // 래퍼가 감싼 콜백은 emit 으로 이어진다
+    rowMove.dragEnd({ moveItems: [], dropItemIdx: 0, position: 'inside' });
+    expect(wrapper.emitted('row-move-drag-end')![0]).toEqual([{ moveItems: [], dropItemIdx: 0, position: 'inside' }]);
+
+    wrapper.unmount();
+  });
+
   it('defineExpose로 주요 인스턴스 메서드가 노출된다', () => {
     const wrapper = mount(DaraGrid, {
       props: { fields, items: rows },
