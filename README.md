@@ -16,9 +16,9 @@ Vue 3 Application → 실제 사용처
 npm install @daracl/grid-vue @daracl/grid vue
 ```
 
-`vue`는 `peerDependencies`이고, `@daracl/grid`는 `dependencies`로 선언되어 있습니다
-(core를 별도로 버전 관리하는 host 앱과의 버전 충돌을 피하고, core의 트리쉐이킹 가능한
-ESM 산출물을 그대로 재사용하기 위함입니다).
+`vue`와 `@daracl/grid`(`>=1.0.3 <2.0.0`)는 `peerDependencies`입니다. 앱이 설치한 grid 한 벌을
+grid-vue 와 다른 패키지(report-studio, ui-components 등)가 같이 쓰므로 grid 가 두 벌 설치되지 않습니다.
+npm 7 이상 / pnpm 8 이상은 peer 를 자동으로 설치하지만, 앱의 `package.json` 에 grid 버전을 직접 적어 두는 것을 권장합니다.
 
 ## 기본 사용법
 
@@ -182,8 +182,8 @@ function refresh() {
 </template>
 ```
 
-노출되는 메서드: `setItems`, `clearItems`, `addItems`, `createItem`, `removeItems`,
-`getItems`, `getItemById`, `getItemsByIds`, `getItemsByIndexs`, `getChangedItems`,
+노출되는 메서드: `setItems`, `clearItems`, `addItems`, `createItem`, `removeItems`, `restoreItems`,
+`getItems`, `getItemById`, `getItemsByIds`, `getItemsByIndexs`, `getChangedItems`, `getChanges`, `getItemStatus`,
 `getFields`, `getSelection`, `getSelectedRows`, `getSelectedRowIds`, `selectRowById`,
 `getCheckedItems`, `getCheckedIds`, `getCheckedItemByName`, `setAllCheckedItems`,
 `setCheckedItemByValue`, `addCheckedItemByValue`, `unCheckedItemByValue`, `setPaging`,
@@ -195,7 +195,7 @@ function refresh() {
 `gridRef.value.gridInstance`로 원본 core `DaraGrid` 인스턴스에 직접 접근할 수 있습니다.
 
 추가로 `syncState()`를 노출합니다. 데이터·체크를 바꾸는 노출 메서드(`setItems`, `addItems`, `createItem`,
-`removeItems`, `clearItems`, `setAllCheckedItems`, `setCheckedItemByValue`, `addCheckedItemByValue`,
+`removeItems`, `restoreItems`, `clearItems`, `setAllCheckedItems`, `setCheckedItemByValue`, `addCheckedItemByValue`,
 `unCheckedItemByValue`)는 호출 즉시 v-model/empty 슬롯에 반영되지만, `gridInstance`(core 원본)를 직접 조작한
 경우에는 `syncState()`를 호출해 반영하세요.
 
@@ -402,6 +402,19 @@ import '@daracl/grid-vue/style.css';
 ```
 
 core의 `style/daracl.grid.scss`를 그대로 재노출하며, 별도의 테마 CSS를 만들지 않습니다.
+
+| 파일 | 내용 | 언제 쓰나 |
+| --- | --- | --- |
+| `@daracl/grid-vue/style.css` | grid CSS + 컴포넌트 CSS | grid-vue 만 쓰는 앱. 파일 하나로 끝난다 |
+| `@daracl/grid-vue/core.css` | 컴포넌트 CSS 만 | 앱이 grid 를 다른 패키지(report-studio 등)와 같이 쓰는 경우. grid CSS 는 앱이 설치한 버전을 한 번만 불러온다 |
+
+```ts
+// grid CSS 를 한 벌만 쓰는 경우
+import '@daracl/grid/dist/daracl.grid.css';
+import '@daracl/grid-vue/core.css';
+```
+
+`style.css` 는 grid-vue 를 빌드할 때 설치된 grid 의 CSS 를 담으므로, 앱의 grid 버전과 다르면 스타일이 어긋날 수 있습니다.
 테마 전환은 `theme` prop(`'light' | 'dark'`) 또는 `gridRef.value.setTheme(...)`로 합니다.
 
 ## Example 앱
@@ -437,7 +450,7 @@ pnpm run build
 ```
 
 Vite library mode로 `src/index.ts`를 ESM(`dist/grid-vue.js`)과 CJS(`dist/grid-vue.cjs`)로
-빌드하고, `vue-tsc`로 `dist/index.d.ts`를 생성하며, CSS는 `dist/style.css`로 추출됩니다.
+빌드하고, `vue-tsc`로 `dist/index.d.ts`를 생성하며, CSS는 `dist/style.css`(grid CSS 포함)와 `dist/grid-vue.core.css`(컴포넌트 CSS 만)로 만듭니다.
 `vue`와 `@daracl/grid`는 외부 의존성(`external`)으로 번들에서 제외합니다.
 
 ## 버전 호환성과 npm 배포

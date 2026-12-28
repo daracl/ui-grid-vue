@@ -184,11 +184,10 @@ settings:
 importers:
 
   .:
-    dependencies:
-      '@daracl/grid':
-        specifier: 1.0.3
-        version: 1.0.3(sass@1.104.0)
     devDependencies:
+      '@daracl/grid':
+        specifier: 1.0.7
+        version: 1.0.7(@daracl/core@0.0.15)(sass@1.104.0)
       '@daracl/lint-config':
         specifier: 0.0.7
         version: 0.0.7(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.6.0)(typescript@5.6.3))(eslint@10.6.0)(typescript@5.6.3))(@typescript-eslint/parser@8.76.0(eslint@10.6.0)(typescript@5.6.3))(eslint@10.6.0)(postcss@8.5.35)(stylelint-config-html@2.0.0(postcss-html@2.0.1(postcss@8.5.35))(stylelint@18.2.0))(stylelint-config-recommended-scss@18.0.0(postcss@8.5.35)(stylelint@18.2.0))(stylelint-config-recommended@19.1.0(stylelint@18.2.0))(stylelint@18.2.0)(typescript@5.6.3)
@@ -327,9 +326,11 @@ packages:
     resolution: {integrity: sha512-vbf8Fo9TBdnAP+yoPVh98gRIxTlevradG6e8g2oTR6Q6F8HMktUbjETYhoEFte90YDs0NHnUELGCC9GLa+ZaPQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@daracl/grid@1.0.3':
-    resolution: {integrity: sha512-8taTswOIOWdDpHfMaSFN2ka3gjy9NcuJLd2qHeg3H9qWLRX8+r1CNlEe1Ddch+oFsIgUoPsTaYsLM/lA5PfGXA==}
+  '@daracl/grid@1.0.7':
+    resolution: {integrity: sha512-LTgSW8DnFjL/V63IqFcFBjLwxQF6jsbYGLxgs4G1K60LNXB/kyQ8jqluLZeYRTWiEgxHVtrip0tLRat4qBfP3w==}
     engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      '@daracl/core': '>=0.0.15 <0.1.0'
 
   '@daracl/lint-config@0.0.7':
     resolution: {integrity: sha512-I4DSs5sJmHetJTBQfykKXz7UPuytDtkHxQOnO/ZokduSkChcXEjx47vsOMgxWCkFVIwE94+FE1rZvQnSleX6kg==}
@@ -2161,7 +2162,7 @@ snapshots:
 
   '@daracl/core@0.0.15': {}
 
-  '@daracl/grid@1.0.3(sass@1.104.0)':
+  '@daracl/grid@1.0.7(@daracl/core@0.0.15)(sass@1.104.0)':
     dependencies:
       '@daracl/core': 0.0.15
       '@daracl/ui-style': 0.0.8(sass@1.104.0)

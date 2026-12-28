@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { copyFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve, sep } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -36,6 +36,8 @@ async function main() {
   ]);
   const errors = results.filter((result) => result.status === 'rejected').map((result) => result.reason);
   if (errors.length) throw new AggregateError(errors, errors.map((error) => error.message).join('\n'));
+  // grid CSS 를 뺀 컴포넌트 전용 CSS. grid CSS 를 앱에서 직접 불러올 때 쓴다(grid 를 한 벌만 쓰기 위함)
+  copyFileSync(resolve(root, 'src/styles/grid-vue.css'), resolve(dist, 'grid-vue.core.css'));
   console.log(`전체 빌드 완료: ${((performance.now() - startedAt) / 1000).toFixed(2)}초`);
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "@daracl/grid-vue",
-  "version": "1.0.3",
+  "version": "1.0.7",
   "type": "module",
   "description": "Vue 3 wrapper components for @daracl/grid",
   "author": {
@@ -34,16 +34,15 @@
       "import": "./dist/grid-vue.js",
       "require": "./dist/grid-vue.cjs"
     },
-    "./style.css": "./dist/style.css"
+    "./style.css": "./dist/style.css",
+    "./core.css": "./dist/grid-vue.core.css"
   },
   "files": [
     "dist"
   ],
   "peerDependencies": {
-    "vue": "^3.4.0"
-  },
-  "dependencies": {
-    "@daracl/grid": "1.0.3"
+    "vue": "^3.4.0",
+    "@daracl/grid": ">=1.0.3 <2.0.0"
   },
   "devDependencies": {
     "@daracl/lint-config": "0.0.7",
@@ -58,7 +57,8 @@
     "vite": "7.3.7",
     "vitest": "^5.0.5",
     "vue": "^3.4.0",
-    "vue-tsc": "^2.1.0"
+    "vue-tsc": "^2.1.0",
+    "@daracl/grid": "1.0.7"
   },
   "scripts": {
     "dev": "vite --config example/vite.config.ts --force",

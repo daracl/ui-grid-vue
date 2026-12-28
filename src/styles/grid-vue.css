@@ -1,0 +1,25 @@
+/*
+ * DaraGrid(Vue) 컴포넌트 전용 스타일. @daracl/grid CSS 는 포함하지 않는다.
+ * 빌드 시 dist/grid-vue.core.css 로 복사되고, dist/style.css 에는 grid CSS 와 함께 들어간다.
+ */
+.dara-grid-vue-stage {
+  position: relative;
+}
+
+.dara-grid-vue-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dara-grid-vue-columns {
+  display: none;
+}
+
+/* empty 슬롯을 쓰면 core 기본 'no.data' 텍스트와 겹치지 않도록 숨긴다(레이아웃은 유지). */
+.dara-grid-vue--custom-empty .empty-text {
+  visibility: hidden;
+}

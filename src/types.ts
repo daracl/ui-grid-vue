@@ -343,12 +343,18 @@ export interface DaraGridInstance {
   addItems(items: any[], addOpts?: AddRowOptions): void;
   createItem(item: any, addOpts?: AddRowOptions): void;
   removeItems(ids: RowId[]): void;
+  /** soft 삭제 표시를 풀어 삭제 표시 직전 상태로 되돌린다. 실제로 풀린 행 ID 배열을 반환한다. */
+  restoreItems(ids: RowId[]): RowId[];
   getItems(): any[];
   getItemById(rowId: RowId): any;
   extractRowId(item: Record<string, unknown> | null | undefined): RowId | undefined;
   getItemsByIds(rowIds: RowId[]): any[];
   getItemsByIndexs(indexs: number[]): any[];
   getChangedItems(): any[];
+  /** 변경된 행을 추가·수정·삭제로 나누어 반환한다(dataSource.save 가 보내는 분류와 같다). */
+  getChanges(): { created: Record<string, any>[]; updated: Record<string, any>[]; deleted: Record<string, any>[] };
+  /** 행 상태: C 추가, U 수정, D 삭제 표시, R 변경 없음. 없는 행이면 undefined */
+  getItemStatus(rowId: RowId): 'C' | 'U' | 'D' | 'R' | undefined;
   getFields(): FieldItem[];
 
   getSelection(numberFieldSummary?: boolean): any;

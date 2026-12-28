@@ -769,12 +769,15 @@ defineExpose({
   addItems: (items: any[], addOpts?: AddRowOptions) => mutate((grid) => grid.addItems(items, addOpts)),
   createItem: (item: any, addOpts?: AddRowOptions) => mutate((grid) => grid.createItem(item, addOpts)),
   removeItems: (ids: RowId[]) => mutate((grid) => grid.removeItems(ids)),
+  restoreItems: (ids: RowId[]) => mutate((grid) => grid.restoreItems(ids)) ?? [],
   getItems: () => gridInstance.value?.getItems() ?? [],
   getItemById: (rowId: RowId) => gridInstance.value?.getItemById(rowId),
   extractRowId: (item: Record<string, unknown> | null | undefined) => gridInstance.value?.extractRowId(item),
   getItemsByIds: (rowIds: RowId[]) => gridInstance.value?.getItemsByIds(rowIds) ?? [],
   getItemsByIndexs: (indexs: number[]) => gridInstance.value?.getItemsByIndexs(indexs) ?? [],
   getChangedItems: () => gridInstance.value?.getChangedItems() ?? [],
+  getChanges: () => gridInstance.value?.getChanges() ?? { created: [], updated: [], deleted: [] },
+  getItemStatus: (rowId: RowId) => gridInstance.value?.getItemStatus(rowId),
   getFields: () => gridInstance.value?.getFields() ?? [],
 
   getSelection: (numberFieldSummary?: boolean) => gridInstance.value?.getSelection(numberFieldSummary),
@@ -834,27 +837,3 @@ defineExpose({
   </div>
   <div v-else ref="gridEl" v-bind="$attrs" class="dara-grid-vue-container"></div>
 </template>
-
-<style>
-.dara-grid-vue-stage {
-  position: relative;
-}
-
-.dara-grid-vue-empty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.dara-grid-vue-columns {
-  display: none;
-}
-
-/* empty 슬롯을 쓰면 core 기본 'no.data' 텍스트와 겹치지 않도록 숨긴다(레이아웃은 유지). */
-.dara-grid-vue--custom-empty .empty-text {
-  visibility: hidden;
-}
-</style>

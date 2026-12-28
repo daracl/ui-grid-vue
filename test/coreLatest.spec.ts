@@ -61,4 +61,19 @@ describe('최신 코어 연동', () => {
     } finally { wrapper.unmount(); }
     expect(api!.exportCsv()).toBeUndefined();
   });
+  it('soft 삭제 표시를 행별로 풀고 상태와 변경 분류를 읽는다', async () => {
+    const onItems = vi.fn();
+    const wrapper = mount(DaraGrid, { props: { fields, items: rows(), rowIdField: 'id', 'onUpdate:items': onItems }, attachTo: document.body });
+    try {
+      const vm = wrapper.vm as any;
+      vm.removeItems(['a']);
+      expect(vm.getItemStatus('a')).toBe('D');
+      expect(vm.getChanges()).toEqual({ created: [], updated: [], deleted: [{ id: 'a', region: '서울', amount: 10 }] });
+      expect(vm.restoreItems(['a', 'b'])).toEqual(['a']);
+      expect(vm.getItemStatus('a')).toBe('R');
+      expect(vm.getItemStatus('missing')).toBeUndefined();
+      expect(vm.getChanges()).toEqual({ created: [], updated: [], deleted: [] });
+      expect(vm.getChangedItems()).toEqual([]);
+    } finally { wrapper.unmount(); }
+  });
 });
