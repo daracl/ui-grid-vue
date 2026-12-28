@@ -79,6 +79,9 @@ jobs:
           esac
       # npm 은 패키징 확인과 배포(Trusted Publishing)에만 쓴다
       - run: npm install --global npm@11
+      # 저장소의 .npmrc 는 @daracl 을 로컬 npm 저장소(127.0.0.1)로 보내므로 CI 에서는 지우고 npmjs 에서 받는다
+      - name: Remove local registry config
+        run: rm -f .npmrc
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm run typecheck
