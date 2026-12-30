@@ -31,6 +31,14 @@ const fields: GridFieldOption[] = [
       },
     },
   },
+  // autocomplete: 입력한 글자가 들어 있는 항목을 추천한다. 목록에 없는 값도 입력할 수 있다.
+  {
+    name: 'position',
+    label: 'autocomplete',
+    width: 120,
+    editable: true,
+    editRenderer: { type: 'autocomplete', listItem: { list: ['사원', '대리', '과장', '차장', '부장', 'Manager'] }, autocomplete: { minLength: 0 } },
+  },
   { name: 'position', label: 'button', width: 90, renderer: { type: 'button', click: (info: any) => console.log('button click', info) } },
 ];
 </script>
